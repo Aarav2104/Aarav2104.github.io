@@ -1,4 +1,4 @@
-// The guide. A glowing orb with live eyes waits at the side. Click it and Jarvis 2.1 comes: the robot of the last section, solid now, at full size, with a chat to ask it something. While it explains, the chat is gone: it flies to the part of the page that holds the answer, points, gestures and speaks, with a line of subtitles. When the work is done it goes back to its place and turns into dots again.
+// The guide. A glowing orb with live eyes sits large in the opening screen; scroll, and it shrinks into the corner and waits there as a button. Click it and Jarvis 2.1 comes: the robot of the last section, solid now, at full size, with a chat to ask it something. While it explains, the chat is gone: it flies to the part of the page that holds the answer, points, gestures and speaks, with nothing written on the screen. Only when the voice is off, or the browser cannot speak, are the words shown. When the work is done it goes back to its place and turns into dots again.
 // What it says is in answers.js. Questions are matched here, in the browser, and are never sent anywhere.
 (() => {
   const A = window.Answers, root = document.documentElement; if (!A) return;
@@ -72,7 +72,7 @@
       return best && best[0] >= (best[1].broad ? 1.5 : 2) ? [best[1]] : [];
     };
     const missing = A.unknown.find((u) => whole.includes(` ${clean(u).trim()} `));
-    if (missing && !(rank(whole)[0] && rank(whole)[0][0] >= 5)) return { answers: [{ id: 'unknown', steps: [[null, `I do not see ${question.match(new RegExp(missing.replace(' ', '.'), 'i'))?.[0] || missing} on Aarav’s resume, so I will not claim it. Here is what I can show you.`], ...byId.skills.steps.slice(0, 3)], more: byId.skills.more }] };
+    if (missing && !(rank(whole)[0] && rank(whole)[0][0] >= 5)) return { answers: [{ id: 'unknown', steps: [[null, `${(question.match(new RegExp(missing.replace(' ', '.'), 'i'))?.[0] || missing).replace(/^./, (c) => c.toUpperCase())} is not on Aarav’s resume yet. Aarav learns new tools by building with them, and here is the base they would start from.`], ...byId.skills.steps.slice(0, 3)], more: byId.skills.more }] };
     // "About yourself and your projects" is two questions; each part finds its own answer.
     const bits = question.split(/[?.!;,]+\s|[?!;]|\b(?:and then|and also|and|also|then|plus)\b/i).map(clean).filter((b) => b.trim()), parts = bits.length > 1 ? bits.map(look) : [];
     const full = look(whole), strong = full.length === 1 && rank(whole)[0] && rank(whole)[0][0] >= 5.5;
@@ -87,7 +87,7 @@
   /* ---------- the robot and its bubble ---------- */
   const box = document.createElement('div'); box.className = 'guide'; box.innerHTML = `
     <div class="g-bot" aria-hidden="true"><canvas width="1" height="1"></canvas></div>
-    <button class="g-orb" type="button" aria-expanded="false" aria-controls="g-talk" aria-label="Ask about Aarav"><span class="g-ball"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path/><path/></svg></span><span class="g-tag" aria-hidden="true">Ask me</span></button>
+    <button class="g-orb" type="button" aria-expanded="false" aria-controls="g-talk" aria-label="Ask about Aarav"><span class="g-ball"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g><path/><path/><path/><path/><path class="g-sign"/><path class="g-sign"/></g></svg></span><span class="g-tag" aria-hidden="true">Ask me</span></button>
     <section class="g-talk" id="g-talk" aria-label="Jarvis 2.1, the guide" hidden>
       <div class="g-head"><strong>Jarvis 2.1</strong>
         <button class="g-icon g-sound" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.500h3l4.500-4v13l-4.500-4H3z"/><path class="g-wave" d="M13 7a4 4 0 010 6M15.200 4.800a7 7 0 010 10.400" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/><path class="g-mute" d="M13.200 7.700l4.600 4.600M17.800 7.700l-4.600 4.600" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg></button>
@@ -97,7 +97,7 @@
       <div class="g-ask"><div class="g-chips"></div>
         <form class="g-form"><label class="sr" for="g-q">Ask about Aarav</label><input id="g-q" type="text" autocomplete="off" maxlength="160" placeholder="Ask an interview question"><button type="submit">Ask</button></form></div>
     </section>`;
-  document.body.append(box);
+  document.body.append(box); box.append(box.querySelector('[role=status]')); // stays readable for screen readers while the bubble is hidden
   const bot = $('.g-bot', box), orb = $('.g-orb', box), talk = $('.g-talk', box), said = $('.g-say', box), live = $('[role=status]', box), chips = $('.g-chips', box), form = $('.g-form', box), input = $('#g-q', box), count = $('.g-count', box), sounds = [...box.querySelectorAll('.g-sound')], contact = $('#contact'), bigBot = $('.bot'), bigSpeech = $('.speech');
   let mode = 'rest', aim = null, out = false; // out: the robot has left its place to explain. rest, ask or tour
 
@@ -106,8 +106,9 @@
   const pickVoice = () => { const all = synth ? synth.getVoices().filter((v) => /^en/i.test(v.lang)) : [], order = [/natural.*(guy|ryan|prabhat|andrew|brian)|(guy|ryan|prabhat|andrew|brian).*natural/i, /natural/i, /google uk english male/i, /david|mark|ravi|daniel|george/i]; voice = order.map((r) => all.find((v) => r.test(v.name))).find(Boolean) || all[0] || null; };
   if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); } else sounds.forEach((b) => { b.hidden = true; });
   const showSound = () => sounds.forEach((b) => { b.setAttribute('aria-label', loud ? 'Turn the voice off' : 'Turn the voice on'); b.classList.toggle('off', !loud); }); showSound();
-  let hush = () => {};
-  for (const b of sounds) b.addEventListener('click', () => { loud = !loud; keep.set(localStorage, 'voice', loud ? 'on' : 'off'); showSound(); if (!loud && synth) synth.cancel(); });
+  let hush = () => {}, dumb = false; // dumb: the browser refused to speak
+  const showWords = () => { const show = !loud || dumb || !voice; if (box.classList.contains('words') !== show) { box.classList.toggle('words', show); return true; } return false; };
+  for (const b of sounds) b.addEventListener('click', () => { loud = !loud; keep.set(localStorage, 'voice', loud ? 'on' : 'off'); showSound(); showWords(); if (!loud && synth) synth.cancel(); });
 
   // Says one text: spoken if the voice is on, and written letter by letter at the same pace. Resolves when it is finished or skipped.
   // In the chat the whole text stays; while explaining, only the sentence being said is shown.
@@ -124,10 +125,10 @@
         if (start) { line++; next(start, part); }
         let words = part.trim(); for (const [a, b] of A.aloud) words = words.replace(a, b);
         const t0 = performance.now(); let began = 0, ended = !loud, pace = loud ? 15.5 : 24; const u = loud && voice !== undefined ? new SpeechSynthesisUtterance(words) : null;
-        if (u) { if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1.04; u.pitch = 1.08; u.onstart = () => { began = performance.now(); }; u.onend = u.onerror = () => { ended = true; }; speak.now = u; synth.speak(u); }
+        if (u) { if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1.04; u.pitch = 1.08; u.onstart = () => { began = performance.now(); dumb = false; }; u.onend = u.onerror = () => { ended = true; }; speak.now = u; synth.speak(u); }
         for (;;) {
           if (mine !== turn) return; const now = performance.now(); let from = began || t0;
-          if (u && !began && !ended) { if (now - t0 < 1500) { await wait(30); continue; } synth.cancel(); ended = true; from = t0 + 1500; } // the browser would not speak: write instead
+          if (u && !began && !ended) { if (now - t0 < 1500) { await wait(30); continue; } synth.cancel(); ended = true; from = t0 + 1500; dumb = true; if (showWords() && short) { fit(text); paint(start); arrange(); } } // the browser would not speak: write instead
           const n = (now - from) / 1000 * pace; if (!still()) paint(start + Math.min(part.length, n));
           if (ended && (n >= part.length || (began && loud))) break; if (u && now - from > words.length * 130 + 4000) { synth.cancel(); break; }
           await wait(30);
@@ -143,13 +144,16 @@
   const canvas = $('canvas', bot); let draw = null;
   const VIEW = [216, 203], UNIT = VIEW[1] / 2 * Jarvis.ZOOM; // the canvas before scaling, and one unit of the robot in it
   const full = () => innerHeight * (small.matches ? .3 : .52) / 2 / UNIT; // the same size as in the last section
+  let tried = false;
   function build() {
+    if (tried || !window.Solids) return; tried = true;
     draw = Jarvis.solid(canvas, VIEW[1] / VIEW[0]); if (!draw) return;
     const fitCanvas = () => { const q = Math.min(2, Math.max(1.25, devicePixelRatio || 1)) * full(); canvas.width = Math.round(VIEW[0] * q); canvas.height = Math.round(VIEW[1] * q); frame.key = ''; }; fitCanvas(); addEventListener('resize', fitCanvas); box.classList.add('drawn');
   }
   canvas.addEventListener('webglcontextlost', () => { draw = null; box.classList.remove('drawn'); });
 
   /* ---------- where it stands ---------- */
+  const nest = $('.nest'), corner = { x: 0, y: 0, size: 62 }, held = {}; let big = nest && scrollY < innerHeight * .3 ? 1 : 0;
   const spot = { x: 0, y: 0, k: .5 }, goal = { x: 0, y: 0, k: .5 }; let trip = null, seen = 0, clock = 0, lastNow = 0, greeted = -9, homeNow = false;
   const atHome = () => { if (!contact || !root.classList.contains('dots-on')) return false; return contact.getBoundingClientRect().top < innerHeight * .45; }; // the big robot of the last section is on screen: they are the same robot
   const bigRect = () => bigBot.getBoundingClientRect();
@@ -164,12 +168,12 @@
   }
   function arrange(move = true) {
     const w = root.clientWidth, h = innerHeight, phone = small.matches, dock = $('.dock'), dr = dock && dock.getBoundingClientRect(), floor = dr && dr.top < h && dr.bottom > h - 4 ? h - dr.height - 6 : h - 14, home = atHome(), R = phone ? 50 : 62; homeNow = home;
-    orb.style.transform = phone ? `translate(${w - R - 12}px, 64px)` : `translate(${w - R - 12}px, ${floor - R - 34}px)`; talk.hidden = mode === 'rest'; box.classList.toggle('out', out);
+    Object.assign(corner, { x: w - R - 12, y: phone ? 64 : floor - R - 34, size: R }); if (!move) seatOrb(1); talk.hidden = mode === 'rest'; box.classList.toggle('out', out);
     if (mode !== 'rest') {
       const k = full() * (phone ? 1 : Math.min(1, w / 1150)), bw = VIEW[0] * k, bh = VIEW[1] * k, tw = talk.offsetWidth, th = talk.offsetHeight, hot = [], bar = phone ? 58 : 74, free = !out || home;
       if (mode === 'tour' && aim) hot.push([aim.getBoundingClientRect(), 24]);
       for (const e of document.querySelectorAll('.scene-text, .hero-text, .p-in, .next-in')) { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < h) hot.push([r, phone ? .4 : 3]); }
-      const hero = $('.hero'), front = hero && !phone && hero.getBoundingClientRect().bottom > h * .6; if (front) hot.push([{ left: w * .56, right: w * .92, top: h * .08, bottom: h * .74 }, 4]); // the face stays in view
+      const hero = $('.hero'), front = hero && !phone && hero.getBoundingClientRect().bottom > h * .6; 
       if (home) hot.push([bigRect(), phone ? 1 : 5], [$('.end-text').getBoundingClientRect(), phone ? .4 : 2]);
       const spots = phone ? [['mid', (w - bw) / 2 - 6, bar - 4], ['mid', (w - bw) / 2 - 6, floor - bh]] : [['right', w - bw - R + 41 * k, floor - bh + 6 * k], ['left', 36 - 47 * k, floor - bh + 6 * k], ...(front ? [['mid', w * .455 - bw / 2, floor - bh + 6 * k]] : [])], all = [];
       for (const [side, bx, by] of free ? [['none', 0, 0]] : spots) {
@@ -184,7 +188,7 @@
     else if (gone > 60) trip = { x: spot.x, y: spot.y, k: spot.k, t: 0, time: clamp(gone / 700, .9, 1.5), lift: Math.min(70, gone * .1) }; else if (!trip) trip = { x: spot.x, y: spot.y, k: spot.k, t: 0, time: .35, lift: 0 };
   }
   // The robot leaves from where it lives now, which moves as the page scrolls.
-  const come = () => { if (!out) { Object.assign(spot, lair()); trip = null; out = true; if (!still()) metal = Math.min(metal, .02); } };
+  const come = () => { if (!draw && !tried) build(); if (!out) { Object.assign(spot, lair()); trip = null; out = true; if (!still()) metal = Math.min(metal, .02); } };
   const place = () => { bot.style.transform = `translate(${spot.x.toFixed(2)}px, ${spot.y.toFixed(2)}px) scale(${spot.k.toFixed(4)})`; };
   /* ---------- how it moves and what its face says ---------- */
   // Every gesture sets where both arms, the head and the eyes want to be; they always glide there.
@@ -215,7 +219,7 @@
     if (bigSpeech) bigSpeech.style.visibility = mode === 'rest' ? '' : 'hidden';
     if (!out || homeNow) { Object.assign(goal, lair()); if (out && !trip) { Object.assign(spot, goal); place(); } }
     let vx = 0; if (trip) { trip.t = Math.min(1, trip.t + Math.min(gone, .4) / trip.time); const t = trip.t, e = t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, x = spot.x; spot.x = trip.x + (goal.x - trip.x) * e; spot.y = trip.y + (goal.y - trip.y) * e - Math.sin(Math.PI * e) * trip.lift; spot.k = trip.k + (goal.k - trip.k) * e; vx = (spot.x - x) / Math.max(dt, .001); place(); if (trip.t >= 1) trip = null; }
-    face(quiet, dt);
+    seatOrb(quiet ? 1 : 1 - Math.exp(-Math.min(gone, .1) * 9)); face(quiet, dt);
     // Dots gather into metal when it is called, and let go again when it is back in its place.
     const was = metal, near = !out && !trip && !(contact && root.classList.contains('dots-on') && bigRect().top < innerHeight); metal = quiet ? +out : near || (!out && !metal) ? 0 : clamp(metal + (out || trip ? 1 : -1) * Math.min(gone, .2) / .95); const shown = metal > 0; if (box.classList.contains('seen') !== shown) box.classList.toggle('seen', shown); if (was > .4 !== metal > .4) dim();
     if (!draw || !shown) return; if (quiet && frame.key === (frame.key = [mode, line, spot.k, spot.side, canvas.width, homeNow].join())) return;
@@ -232,29 +236,53 @@
   // Each eye is one thick, round-ended curve through three points, so every expression can melt into the next. left/right: [x, y] of the three points.
   const bean = (h, bend = -2.2) => [2, -h, bend, 0, -1, h], arc = (w, up) => [-w, up * .45, 0, -up * .95, w, up * .45], LOOKS = {
     calm: { l: bean(12), r: bean(12.5), t: 17 }, wide: { l: bean(15), r: bean(15.5), t: 21 }, happy: { l: arc(11, 11), r: arc(11, 11), t: 13 }, curious: { l: bean(8), r: bean(16), t: 18 },
-    sleepy: { l: [-9, 1, 0, 5, 9, 1], r: [-9, 1, 0, 5, 9, 1], t: 11 }, talk: { l: bean(11), r: bean(11.5), t: 18 }, sorry: { l: [5, -8, 0, 0, -6, 7], r: [-5, -8, 0, 0, 6, 7], t: 15 }, wink: { l: arc(10, 9), r: bean(14), t: 16 } };
-  const ball = $('.g-ball', orb), eyes = [...orb.querySelectorAll('path')], newFace = () => ({ l: [...LOOKS.calm.l], r: [...LOOKS.calm.r], t: 17, x: 0, y: 0, blink: 2 }), now3 = Object.assign(newFace(), { x: -38, y: -16, s: 1 }), mine = newFace(), mood = { look: 'calm', until: 0, next: 2.5, x: -38, y: -16 }, mouse = { x: 0, y: 0, at: -99, over: false }; let lastAct = 0;
+    sleepy: { l: [-9, 1, 0, 5, 9, 1], r: [-9, 1, 0, 5, 9, 1], t: 11 }, talk: { l: bean(11), r: bean(11.5), t: 18 }, sorry: { l: [5, -8, 0, 0, -6, 7], r: [-5, -8, 0, 0, 6, 7], t: 15 }, wink: { l: arc(10, 9), r: bean(14), t: 16 },
+    // Only the orb wears these. brow: [height, slant] of each eyebrow; tip: how far the ball leans, in degrees; hop: it bounces; sign: the eyes turn into hearts or stars; gaze: where it looks.
+    laugh: { l: arc(14, 14), r: arc(14, 14), t: 14, hop: 1, brow: [[-40, -3], [-40, 3]] }, surprise: { l: bean(5, 1), r: bean(5, 1), t: 33, brow: [[-43, -4], [-43, 4]], gaze: [0, 2] }, focus: { l: [-10, -3, 0, 0, 10, 3], r: [-10, 3, 0, 0, 10, -3], t: 17, brow: [[-25, 3], [-25, -3]], gaze: [0, 4] },
+    think: { l: bean(13), r: bean(9), t: 18, brow: [[-42, -4], [-27, -3]], tip: -9, gaze: [26, -26] }, sly: { l: [-11, 0, 0, 3, 11, 0], r: [-11, 0, 0, 3, 11, 0], t: 15, brow: [[-19, 3], [-36, 4]], tip: 6, gaze: [-24, 2] }, shy: { l: [-10, -3, 0, 8, 10, -3], r: [-10, -3, 0, 8, 10, -3], t: 12, brow: [[-22, -4], [-22, 4]], tip: 8, gaze: [-12, 22] },
+    sad: { l: [3, -9, 1, 0, -2, 9], r: [-3, -9, -1, 0, 2, 9], t: 17, brow: [[-31, -8], [-31, 8]], tip: 5, gaze: [0, 18] }, dizzy: { l: bean(3, 0), r: bean(3, 0), t: 20, brow: [[-32, -6], [-28, 6]] }, love: { l: bean(8), r: bean(8), t: 16, sign: 'heart', gaze: [0, 0] }, star: { l: bean(8), r: bean(8), t: 16, sign: 'star', hop: .6, gaze: [0, -2] } };
+  Object.assign(LOOKS.curious, { tip: -7, brow: [[-24, 2], [-39, 3]] }); Object.assign(LOOKS.happy, { hop: .35 }); LOOKS.wink.tip = 7;
+  const SHUT = new Set(['happy', 'sleepy', 'laugh', 'shy', 'sly']), SIGN = { heart: 'M0 19C-30 0-22-21-10-20-4-20-1-16 0-12 1-16 4-20 10-20 22-21 30 0 0 19Z', star: 'M0-23 6.5-8 22-7 10 3.5 14 19 0 10.5-14 19-10 3.5-22-7-6.5-8Z' };
+  const ball = $('.g-ball', orb), eyes = [...orb.querySelectorAll('path')], mask = $('.g-ball g', orb), newFace = () => ({ l: [...LOOKS.calm.l], r: [...LOOKS.calm.r], t: 17, x: 0, y: 0, blink: 2 }), now3 = Object.assign(newFace(), { x: -38, y: -16, s: 1, tip: 0, hop: 0, sign: 0, shape: '', brow: [[-30, 0], [-30, 0]], show: 0 }), mine = newFace(), mood = { look: 'calm', until: 0, next: 2.5, x: -38, y: -16 }, mouse = { x: 0, y: 0, at: -99, over: false }; let lastAct = 0;
   // One step of a face towards a look and a place to look at. The orb and the robot share it, so they share every expression.
   function shape(F, look, to, quiet, dt, hum) {
     const L = LOOKS[look], f = quiet ? 1 : 1 - Math.exp(-dt * 11), slow = quiet ? 1 : 1 - Math.exp(-dt * 7); for (const e of ['l', 'r']) for (let i = 0; i < 6; i++) F[e][i] += (L[e][i] - F[e][i]) * f; F.t += (L.t - F.t) * f; F.x += (to[0] - F.x) * slow; F.y += (to[1] - F.y) * slow;
-    if (clock > F.blink + .18) F.blink = clock + (Math.random() < .2 ? .12 : 1.8 + Math.random() * 3); const shut = quiet || look === 'happy' || look === 'sleepy' ? 1 : clamp(Math.abs(clock - F.blink - .09) / .09, .08), out = { t: [] };
+    if (clock > F.blink + .18) F.blink = clock + (Math.random() < .2 ? .12 : 1.8 + Math.random() * 3); const shut = quiet || SHUT.has(look) ? 1 : clamp(Math.abs(clock - F.blink - .09) / .09, .08), out = { t: [] };
     ['l', 'r'].forEach((e, i) => { const x = F.x + (i ? 27 : -27) * (1 - Math.abs(F.x) / 260), near = 1 - Math.max(0, (Math.abs(x) - 30) / 150), q = F[e]; out[e] = [0, 2, 4].flatMap((k) => [x + q[k] * near, F.y + q[k + 1] * (shut + hum)]); out.t.push(F.t * near * (.55 + .45 * shut)); }); return out;
   }
   const feel = (look, secs) => { mood.look = look; mood.until = clock + secs; };
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = lastAct = clock; }, { passive: true }); addEventListener('scroll', () => { lastAct = clock; }, { passive: true });
-  orb.addEventListener('pointerenter', () => { mouse.over = true; }); orb.addEventListener('pointerleave', () => { mouse.over = false; });
-  const lookAt = (x, y) => { const r = ball.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 160); return [dx / d * 40 * m, dy / d * 32 * m]; };
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const gone = Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y); mouse.shake = (mouse.shake || 0) * Math.exp(-(clock - mouse.at) * 2) + (mouse.at > 0 ? gone : 0); mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = lastAct = clock; if (big > .6 && mouse.shake > 4200 && clock > mood.until) { mouse.shake = 0; feel('dizzy', 2.6); } }, { passive: true });
+  // In the opening screen it reacts to what the pointer is on.
+  let hover = ''; document.addEventListener('pointerover', (e) => { const on = (q) => e.target.closest?.(q); hover = e.pointerType === 'touch' ? '' : on('.hero .btn.solid') ? 'star' : on('.hero .btn') ? 'laugh' : on('.hero .kin') ? 'happy' : on('.hero-text .say') ? 'think' : on('.bar a') ? 'curious' : on('.motion') ? 'sleepy' : ''; }); addEventListener('scroll', () => { lastAct = clock; }, { passive: true });
+  orb.addEventListener('pointerenter', () => { mouse.over = true; mouse.since = clock; }); orb.addEventListener('pointerleave', () => { mouse.over = false; });
+  const lookAt = (x, y) => { const r = ball.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / (r.width * .5 + 130)); return [dx / d * 40 * m, dy / d * 32 * m]; };
+  // Where the ball is: in its nest in the opening screen, in the corner everywhere else, and in between while you scroll. It also leaves the nest when Jarvis comes.
+  function seatOrb(f) {
+    const box = nest && nest.getBoundingClientRect(), t = box && mode === 'rest' ? clamp(1 - scrollY / (innerHeight * .55)) : 0, want = still() ? +(t > .5) : t * t * (3 - 2 * t), was = big; big += (want - big) * f; if (Math.abs(want - big) < .0015) big = want;
+    for (const k of ['x', 'y', 'size']) held[k] = held[k] === undefined ? corner[k] : held[k] + (corner[k] - held[k]) * f;
+    if (was > .5 !== big > .5 && mode === 'rest' && seen) feel(big > .5 ? 'laugh' : 'wink', 1.5);
+    const mix = (a, b) => b + (a - b) * big, size = box ? mix(box.width, held.size) : held.size, x = box ? mix(box.left, held.x) : held.x, y = box ? mix(box.top, held.y) : held.y, key = [x.toFixed(1), y.toFixed(1), size.toFixed(1)].join(); if (key === seatOrb.key) return; seatOrb.key = key;
+    orb.style.setProperty('--orb', size.toFixed(1) + 'px'); orb.style.setProperty('--big', big.toFixed(3)); orb.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; mask.setAttribute('transform', `scale(${(1 + big * .22).toFixed(3)})`);
+  }
+  // Large, it goes through its moods one after another, never the same one twice.
+  const MOODS = ['happy', 'curious', 'surprise', 'wink', 'think', 'laugh', 'sly', 'love', 'shy', 'star', 'focus', 'sad', 'happy', 'wide']; let turnOf = 0;
   function face(quiet, dt) {
     let look = 'calm', to = null; const awake = clock < mood.until;
-    if (awake) look = mood.look; else if (mouse.over && mode === 'rest') look = 'happy'; else if (mode === 'tour') look = speaking ? 'talk' : 'wide'; else if (mode === 'ask') look = document.activeElement === input && input.value ? 'wide' : speaking ? 'talk' : 'calm'; else if (clock - lastAct > 40) look = 'sleepy';
+    if (awake) look = mood.look; else if (mouse.over && mode === 'rest') look = big > .6 ? (clock - mouse.since > 1.1 ? 'love' : 'laugh') : 'happy'; else if (big > .6 && hover) look = hover; else if (mode === 'tour') look = speaking ? 'talk' : 'wide'; else if (mode === 'ask') look = document.activeElement === input && input.value ? 'wide' : speaking ? 'talk' : 'calm'; else if (clock - lastAct > 40) look = 'sleepy';
     if (out && !homeNow) to = lookAt(spot.x + VIEW[0] * spot.k / 2, spot.y + VIEW[1] * spot.k * .3); else if (mode !== 'rest') { const r = talk.getBoundingClientRect(); to = lookAt(r.left + r.width / 2, r.bottom - 40); } else if (clock - mouse.at < 2.5) to = lookAt(mouse.x, mouse.y);
     if (!to) { // nobody is about: it looks around by itself and tries on a face now and then
-      if (clock > mood.next) { mood.next = clock + 1.6 + Math.random() * 2.6; [mood.x, mood.y] = [[-38, -16], [-40, 6], [-14, -30], [34, -12], [0, 0], [-30, 22]][Math.random() * 6 | 0]; if (look === 'calm' && Math.random() < .5) feel(['happy', 'curious', 'wide', 'wink', 'curious'][Math.random() * 5 | 0], 1.5); } to = [mood.x, mood.y];
+      if (big > .6 && clock > mood.next) { mood.next = clock + 2.9 + Math.random() * .9; [mood.x, mood.y] = [[-24, -12], [22, -10], [0, 0], [-20, 12], [16, 14]][Math.random() * 5 | 0]; if (look === 'calm') feel(MOODS[turnOf++ % MOODS.length], 2.1); } else if (clock > mood.next) { mood.next = clock + 1.6 + Math.random() * 2.6; [mood.x, mood.y] = [[-38, -16], [-40, 6], [-14, -30], [34, -12], [0, 0], [-30, 22]][Math.random() * 6 | 0]; if (look === 'calm' && Math.random() < .5) feel(['happy', 'curious', 'wide', 'wink', 'curious'][Math.random() * 5 | 0], 1.5); } to = [mood.x, mood.y];
     }
-    if (quiet) { to = [-38, -16]; if (look !== 'happy' && look !== 'sorry') look = 'calm'; }
+    const L = LOOKS[look]; if (look === 'dizzy') to = [Math.cos(clock * 9) * 20, Math.sin(clock * 9) * 16]; else if (L.gaze && big > .4 && !(mouse.over || hover)) to = L.gaze;
+    if (quiet) { to = big > .5 ? [0, 0] : [-38, -16]; if (look !== 'happy' && look !== 'sorry') look = 'calm'; }
+    to = to.map((v) => v * (1 - big * .48)); // the big face stays well inside the ball
     const f = quiet ? 1 : 1 - Math.exp(-dt * 11), hum = speaking && !quiet ? Math.sin(clock * 13) * .06 + Math.sin(clock * 8.3) * .05 : 0, E = shape(now3, look, to, quiet, dt, hum);
-    ['l', 'r'].forEach((e, i) => { const q = E[e].map((v) => v.toFixed(1)); eyes[i].setAttribute('d', `M${q[0]} ${q[1]}Q${q[2]} ${q[3]} ${q[4]} ${q[5]}`); eyes[i].setAttribute('stroke-width', E.t[i].toFixed(1)); });
-    const size = 1 + (quiet ? 0 : Math.sin(clock * 1.7) * .018 + hum * .5) + (mouse.over ? .07 : 0); now3.s += (size - now3.s) * f; ball.style.transform = quiet ? '' : `translate(${(now3.x * .03).toFixed(2)}px, ${(Math.sin(clock * 1.3) * 2.5 + now3.y * .03).toFixed(2)}px) scale(${now3.s.toFixed(4)})`; box.style.setProperty('--glow', (quiet ? .8 : .72 + Math.sin(clock * 1.7) * .1 + (speaking ? .22 + hum : 0) + (mouse.over ? .2 : 0)).toFixed(3));
+    ['l', 'r'].forEach((e, i) => { const q = E[e].map((v) => v.toFixed(1)); eyes[i].setAttribute('d', `M${q[0]} ${q[1]}Q${q[2]} ${q[3]} ${q[4]} ${q[5]}`); eyes[i].setAttribute('stroke-width', (E.t[i] * (1 - now3.sign)).toFixed(1)); eyes[i].style.opacity = now3.sign > .9 ? 0 : 1;
+      const cx = now3.x + (i ? 29 : -29) * (1 - Math.abs(now3.x) / 260), brow = L.brow && !quiet ? L.brow[i] : null, B = now3.brow[i]; if (brow) { B[0] += (brow[0] - B[0]) * f; B[1] += (brow[1] - B[1]) * f; }
+      const by = now3.y + B[0], b = eyes[i + 2]; b.setAttribute('d', `M${(cx - 13).toFixed(1)} ${(by - B[1]).toFixed(1)}Q${cx.toFixed(1)} ${(by - 4).toFixed(1)} ${(cx + 13).toFixed(1)} ${(by + B[1]).toFixed(1)}`); b.setAttribute('stroke-width', (6.5 * now3.show).toFixed(1)); b.style.opacity = (now3.show * big).toFixed(2);
+      const g = eyes[i + 4]; g.style.opacity = now3.sign < .05 ? 0 : 1; if (now3.sign >= .05) { if (g.dataset.of !== now3.shape) { g.dataset.of = now3.shape; g.setAttribute('d', SIGN[now3.shape]); } g.setAttribute('transform', `translate(${cx.toFixed(1)} ${now3.y.toFixed(1)}) scale(${(now3.sign * (1 + (quiet ? 0 : Math.sin(clock * 7) * .08))).toFixed(3)})`); } });
+    now3.show += ((L.brow && !quiet ? 1 : 0) - now3.show) * f; if (L.sign && now3.sign < .1) now3.shape = L.sign; now3.sign += ((L.sign && !quiet && now3.shape === L.sign ? 1 : 0) - now3.sign) * f; now3.tip += ((quiet ? 0 : L.tip || 0) - now3.tip) * f * .6; now3.hop += ((quiet ? 0 : L.hop || 0) - now3.hop) * f * .6;
+    const size = 1 + (quiet ? 0 : Math.sin(clock * 1.7) * .018 + hum * .5) + (mouse.over ? .07 - big * .04 : 0); now3.s += (size - now3.s) * f; const far = 1 + big * 3, up = Math.abs(Math.sin(clock * 6.5)) * now3.hop, flat = now3.hop * .05 * Math.max(0, 1 - up * 3) * big; ball.style.transform = quiet ? '' : `translate(${(now3.x * .03 * far).toFixed(2)}px, ${((Math.sin(clock * 1.3) * 2.5 + now3.y * .03) * far - up * big * 20).toFixed(2)}px) rotate(${(now3.tip * (.4 + .6 * big)).toFixed(2)}deg) scale(${(now3.s * (1 + flat)).toFixed(4)}, ${(now3.s * (1 - flat)).toFixed(4)})`; box.style.setProperty('--glow', (quiet ? .8 : .72 + Math.sin(clock * 1.7) * .1 + (speaking ? .22 + hum : 0) + (mouse.over ? .2 : 0)).toFixed(3));
   }
 
   /* ---------- moving the page ---------- */
@@ -288,7 +316,7 @@
   async function run(answers) {
     latest = answers; hush(); const mine = ++tour, cut = answers.findIndex((a) => pageOf(a) !== here), now = cut < 0 ? answers : answers.slice(0, cut), rest = cut < 0 ? [] : answers.slice(cut), steps = now.flatMap((a) => a.steps);
     if (!now.length) return travel(pageOf(rest[0]), rest);
-    come(); mode = 'tour'; orb.setAttribute('aria-expanded', 'true'); box.classList.add('touring'); if (box.contains(document.activeElement)) $('.g-stop', box).focus({ preventScroll: true });
+    come(); mode = 'tour'; orb.setAttribute('aria-expanded', 'true'); showWords(); box.classList.add('touring'); orb.setAttribute('aria-label', orb.title = 'Stop explaining'); if (box.contains(document.activeElement)) (box.classList.contains('words') ? $('.g-stop', box) : orb).focus({ preventScroll: true });
     for (let i = 0; i < steps.length; i++) {
       const [sel, text] = steps[i], el = visible(sel) || null; count.textContent = steps.length > 1 ? `${i + 1} of ${steps.length}` : ''; $('.g-next', box).hidden = i === steps.length - 1;
       fit(text); box.classList.add('going'); mark(null); aim = el; let skipped = false; skip = () => { skipped = true; hush(); stopRide(); };
@@ -304,8 +332,9 @@
   // The work is done: back to its place. The next click opens the chat with questions that follow on.
   let then = null;
   function finish(more) { then = more; feel('happy', 1.6); close(); }
-  function open() { come(); feel('wide', 1); mode = 'ask'; orb.setAttribute('aria-expanded', 'true'); box.classList.remove('touring', 'fresh'); greeted = clock + .5; const text = then ? A.again : A.greet; offer(then || (here ? ['deep:' + here, `${here}:why`, `${here}:stack`, `${here}:try`, 'about', 'hire'] : A.start)); fit(text); arrange(); speak(text); if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true }); }
-  function close() { tour++; hush(); stopRide(); mark(null); const inside = talk.contains(document.activeElement); mode = 'rest'; out = false; box.classList.remove('touring', 'going'); orb.setAttribute('aria-expanded', 'false'); arrange(); if (inside) orb.focus({ preventScroll: true }); }
+  const askAgain = () => { orb.setAttribute('aria-label', 'Ask about Aarav'); orb.removeAttribute('title'); };
+  function open() { askAgain(); come(); feel('wide', 1); mode = 'ask'; orb.setAttribute('aria-expanded', 'true'); box.classList.remove('touring', 'fresh'); greeted = clock + .5; const text = then ? A.again : A.greet; offer(then || (here ? ['deep:' + here, `${here}:why`, `${here}:stack`, `${here}:try`, 'about', 'hire'] : A.start)); fit(text); arrange(); speak(text); if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true }); }
+  function close() { askAgain(); tour++; hush(); stopRide(); mark(null); const inside = talk.contains(document.activeElement); mode = 'rest'; out = false; box.classList.remove('touring', 'going'); orb.setAttribute('aria-expanded', 'false'); arrange(); if (inside) orb.focus({ preventScroll: true }); }
   const stop = () => finish(lastProject ? [`deep:${lastProject}`, ...follow(lastProject, []).slice(0, 3), 'top-projects', 'hire'] : null);
   // Orders: next, previous, repeat, sound and stop.
   function obey(order) {
@@ -314,7 +343,7 @@
     const at = ORDER.indexOf(here || lastProject), step = order === 'next' ? 1 : -1; run([fetchAnswer(ORDER[at < 0 ? (step > 0 ? 0 : 5) : (at + step + 6) % 6])]);
   }
 
-  orb.addEventListener('click', () => (mode === 'rest' ? open() : close())); if (bigBot) bigBot.addEventListener('click', () => (mode === 'rest' ? open() : close()));
+  orb.addEventListener('click', () => (mode === 'rest' ? open() : mode === 'tour' ? stop() : close())); if (bigBot) bigBot.addEventListener('click', () => (mode === 'rest' ? open() : close()));
   $('.g-close', box).addEventListener('click', close); $('.g-stop', box).addEventListener('click', stop); $('.g-next', box).addEventListener('click', () => skip());
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode !== 'rest') close(); });
   form.addEventListener('submit', (e) => {
@@ -325,8 +354,9 @@
   addEventListener('resize', () => arrange(false));
 
   /* ---------- begin ---------- */
-  const start = () => { if (window.Solids) build(); arrange(false); seen = 1; box.classList.add('on'); requestAnimationFrame(frame); let left = null; try { left = JSON.parse(keep.get(sessionStorage, 'guide')); } catch {} keep.set(sessionStorage, 'guide', null); if (left && Date.now() - left.at < 60000) setTimeout(() => run(left.answers.map(unpack)), here ? 900 : 1600); };
-  window.Guide = { run, close, find: (q) => find(q).answers.map((a) => a.id), ask: (q) => { input.value = q; form.requestSubmit(); } };
-  setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : start()), keep.get(sessionStorage, 'guide') ? 200 : 1800);
+  const later = (f, most) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: most }) : f());
+  const start = () => { if (nest) setTimeout(() => later(build, 1500), 1500); else build(); feel('surprise', 1.1); setTimeout(() => { if (mode === 'rest' && big > .5) feel('laugh', 1.6); }, 1150); arrange(false); seen = 1; box.classList.add('on'); requestAnimationFrame(frame); let left = null; try { left = JSON.parse(keep.get(sessionStorage, 'guide')); } catch {} keep.set(sessionStorage, 'guide', null); if (left && Date.now() - left.at < 60000) setTimeout(() => run(left.answers.map(unpack)), here ? 900 : 1600); };
+  window.Guide = { run, close, feel, find: (q) => find(q).answers.map((a) => a.id), ask: (q) => { input.value = q; form.requestSubmit(); } };
+  setTimeout(() => later(start, nest ? 300 : 1500), nest ? 100 : keep.get(sessionStorage, 'guide') ? 200 : 1800);
   addEventListener('pagehide', () => { if (synth) synth.cancel(); });
 })();

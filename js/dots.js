@@ -1,6 +1,6 @@
 // One set of dots, drawn with WebGL, that becomes a different object for each section (the objects are in forms.js).
 // A section opts in with data-shape. Between neighbours the dots travel, always by spreading out, mixing and gathering; where ordinary page content comes between, the object rides with its section, so nothing waits behind the page.
-// The pointer never touches the objects. The portrait is a flat photograph in dots and stays still.
+// The pointer never touches the objects. In the opening screen the dots are unseen, resting where the big orb of guide.js sits, and pour out when you scroll.
 (() => {
   const canvas = document.getElementById('dots'), stops = [...document.querySelectorAll('[data-shape]')];
   if (!canvas || !stops.length) return;
@@ -73,13 +73,13 @@
   stops.forEach((el) => { const hex = getComputedStyle(el).getPropertyValue('--spark').trim(), list = el.dataset.shape.split(' '); list.forEach((shape, i) => { accents[shape] = accents[shape] || [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)); info.push({ el, shape, part: i, of: list.length }); }); });
   const covers = [...document.querySelectorAll('.cover')], after = (a, b) => a.compareDocumentPosition(b) & 4;
   info.forEach((s, i) => { const n = info[i + 1]; s.gap = n && n.el !== s.el ? covers.find((c) => after(s.el, c) && after(c, n.el)) : i === info.length - 1 ? null : undefined; if (!n) s.gap = covers.find((c) => after(s.el, c)); });
-  const seat = (s) => { const [x, y, z] = ((small.matches && s.el.dataset.seatSmall) || s.el.dataset.seat || '0 0 .8').split(' ').map(Number); const squat = small.matches && aspect > .7 && !s.el.matches('.hero'); if (squat && s.el.matches('.end')) return [.46 * aspect, .24, z * 1.25]; if (small.matches && s.shape === 'face') return [Math.max(0, aspect - z * .78), y, z]; return [x * (small.matches ? aspect : Math.min(aspect, 1.9)), y + (squat ? .06 : 0), z * (squat ? .84 : 1)]; }; // a wide, low window leaves less room above the title
+  const seat = (s) => { const [x, y, z] = ((small.matches && s.el.dataset.seatSmall) || s.el.dataset.seat || '0 0 .8').split(' ').map(Number); const squat = small.matches && aspect > .7 && !s.el.matches('.hero'); if (squat && s.el.matches('.end')) return [.46 * aspect, .24, z * 1.25]; if (s.shape === 'disc' && inside) return [...inside]; return [x * (small.matches ? aspect : Math.min(aspect, 1.9)), y + (squat ? .06 : 0), z * (squat ? .84 : 1)]; }; // a wide, low window leaves less room above the title
   const GRAIN = { papers: 1.15, agent: 1.2, place: 1.15, cell: 1.2, berry: 1.2, shield: 1.15, robot: 1.3 }; // bigger objects need slightly bigger dots to close their surface
   // Resting angle [x, y], how far it swings, how fast.
-  const POSE = { face: [0, 0, 0, 0], papers: [.06, -.25, .4, .4], agent: [.08, -.1, .5, .4], place: [.34, -.1, .5, .35], shield: [.04, -.15, .45, .4], cell: [.3, 0, 0, .22], berry: [.2, 0, 0, .4], robot: [.06, -.12, .22, .5], scatter: [0, 0, .1, .2], bell: [.42, 0, 0, .14] };
+  const POSE = { disc: [0, 0, 0, 0], papers: [.06, -.25, .4, .4], agent: [.08, -.1, .5, .4], place: [.34, -.1, .5, .35], shield: [.04, -.15, .45, .4], cell: [.3, 0, 0, .22], berry: [.2, 0, 0, .4], robot: [.06, -.12, .22, .5], scatter: [0, 0, .1, .2], bell: [.42, 0, 0, .14] };
   const pose = (name, t) => { const [x, y, far, fast] = POSE[name] || [.08, -.3, .36, .4], ry = y + (far ? Math.sin(t * fast) * far : t * fast), a = Math.cos(x), b = Math.sin(x), c = Math.cos(ry), d = Math.sin(ry); return [c, b * d, -a * d, 0, a, b, d, -b * c, a * c]; };
 
-  let W = 0, H = 0, aspect = 1, ready = false, intro = 0, time = 0, hello = -9, last = 0, drawn = '', drift = null;
+  let inside = null, W = 0, H = 0, aspect = 1, ready = false, intro = 0, time = 0, hello = -9, last = 0, drawn = '', drift = null;
   const bot = document.querySelector('.bot'); if (bot) window.dotsHello = () => { hello = time; }; // guide.js greets
   const still = () => calm.matches || root.classList.contains('paused');
   let heavy = 0, fine = 1, met = false;
@@ -87,6 +87,7 @@
     const dpr = Math.min(devicePixelRatio || 1, 1.75) * fine, w = canvas.clientWidth, h = canvas.clientHeight;
     W = Math.round(w * dpr); H = Math.round(h * dpr); aspect = w / h;
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } gl.viewport(0, 0, W, H); drawn = '';
+    const nest = document.querySelector('.nest'); if (nest && nest.offsetWidth) { const a = nest.offsetWidth; inside = [((nest.offsetLeft + a / 2) / w * 2 - 1) * aspect, 1 - (nest.offsetTop + a / 2) / h * 2, a * .42 / h * 2]; } // the middle and size of the orb
     const at = bot && info.find((q) => q.shape === 'robot'); if (at) { const [x, y, z] = seat(at); for (const [k, v] of [['x', (x / aspect + 1) * w / 2], ['y', (1 - y) * h / 2], ['z', z * h / 2]]) bot.parentElement.style.setProperty('--bot-' + k, v.toFixed(1) + 'px'); }
   }
 
@@ -115,8 +116,8 @@
     const g = time - hello, hi = quiet || g > 3.2 ? 0 : Math.min(1, g / .45, (3.2 - g) / .6), ease = hi * hi * (3 - 2 * hi), wink = Math.min(Math.abs((time % 4.3) - 4), g < .5 ? Math.abs(g - .2) : 9), joints = [.09 + (quiet ? 0 : Math.sin(time * .7) * .05) - ease * .17, quiet ? 0 : Math.sin(time * .43) * .22 * (1 - ease), .02 + (quiet ? 0 : Math.sin(time * 1.1) * .05) + ease * .95, quiet ? 1 : clamp(wink / .1, .07)], gaze = [quiet ? 0 : clamp(Math.sin(time * .43) * 1.6, -1) * .07 * (1 - ease), quiet ? 0 : clamp(Math.sin(time * .31 + 1) * 1.6, -1) * .035 * (1 - ease), ease, ease * (1.75 + Math.sin(time * 9) * .32)];
     const rise = quiet ? 0 : Math.sin(time * 1.3) * .035 + ease * .05; if (A.shape === 'robot') oa[1] += rise; if (B.shape === 'robot') ob[1] += rise;
     oa[1] -= slide / vh * 2; ob[1] -= slide / vh * 2;
-    // The portrait does not move, so at rest it is drawn once.
-    if (quiet || (from === 'face' && p <= 0)) { const key = [from, to, p, slide | 0, W, H].join(); if (key === drawn) return; drawn = key; } else drawn = '';
+    // Nothing shows while the dots rest behind the orb, so that is drawn once.
+    if (quiet || (from === 'disc' && p <= 0)) { const key = [from, to, p, slide | 0, W, H].join(); if (key === drawn) return; drawn = key; } else drawn = '';
     const ba = bufferOf(from), bb = bufferOf(to), Ra = pose(from, time), Rb = pose(to, time), sway = quiet ? 0 : Math.sin(time * .35) * .16, l = Math.hypot(-.5 + sway, .5, .75), lamp = [(-.5 + sway) / l, .5 / l, .75 / l];
     gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     const rest = p <= 0 || p >= 1, end = p >= 1;
@@ -139,6 +140,5 @@
   size(); requestAnimationFrame(frame);
   // Build what is on screen first, the rest in short slices while the page is idle.
   const begin = () => { let k = 0; while (k < info.length - 1 && info[k + 1].el.getBoundingClientRect().top <= innerHeight * .5) k++; bufferOf('scatter'); bufferOf(info[k].shape); ready = true; root.classList.add('dots-on'); const queue = [...info.slice(k), ...info.slice(0, k)].map((s) => s.shape).filter((n) => F.has(n)); const step = () => { while (queue.length && store[queue[0]]) queue.shift(); if (!queue.length) return; advance(queue[0], performance.now() + 5); setTimeout(step, 12); }; step(); };
-  if (info.some((s) => s.shape === 'face')) { const img = new Image(); img.onload = () => { const me = Portrait(img, F, N); GRAIN.face = me.grain; jobs.face = F.job('face', null, me); begin(); }; img.onerror = fail; img.src = canvas.dataset.face; }
-  else begin();
+  begin();
 })();

@@ -118,6 +118,9 @@ window.Forms = (N) => {
       return mixOf([[52, front], [16, back], [15, pipe(edge, .06, hue, 1.05)]]);
     },
 
+    // The opening screen: unseen dots resting behind the big orb.
+    disc: () => () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); return [cos(a) * r, sin(a) * r, 0, 0, 0, 0, C.ice, 0, .5]; },
+
     /* Bio-SentinelX: one virus. */
     cell: (hue) => {
       const M = 46, dirs = Array.from({ length: M }, (_, i) => fib(i, M)), fr = dirs.map((d) => { const u = unit(cross(d, Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0])); return [u, cross(u, d)]; });

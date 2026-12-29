@@ -41,7 +41,7 @@
     <p class="btns rise" style="--d: 2"><a class="btn solid" href="https://github.com/Aarav2104/Bio-SentinelX">Read the code</a></p>
   </div>
 </header>
-<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#the-outbreak-rule">The outbreak rule</a><a href="#try">Raise the alarm yourself</a><a href="#adding-the-weather">Adding the weather</a><a href="#the-flood-service">The flood service</a><a href="#where-the-flood-model-needs-caution">Where the flood model needs caution</a><a href="#training-in-the-browser">Training in the browser</a><a href="#privacy-and-quiet">Privacy and quiet</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#what-i-would-do-next">What I would do next</a></nav>
+<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#the-outbreak-rule">The outbreak rule</a><a href="#try">Raise the alarm yourself</a><a href="#adding-the-weather">Adding the weather</a><a href="#the-flood-service">The flood service</a><a href="#what-the-flood-model-learns-from">What the flood model learns from</a><a href="#training-in-the-browser">Training in the browser</a><a href="#privacy-and-quiet">Privacy and quiet</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#what-i-would-do-next">What I would do next</a></nav>
 <div class="read" aria-hidden="true"></div>
 <div class="cover story w-paper" id="story">
 <section class="chap" id="the-problem"><h2>The problem</h2><div class="body">
@@ -93,10 +93,10 @@ above .85   critical</pre></li>
 </div>
 <section class="pull w-bio" data-shape="bell" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>A confident number is easy. An honest one takes longer.</p></section>
 <div class="cover story w-paper">
-<section class="chap" id="where-the-flood-model-needs-caution"><h2>Where the flood model needs caution</h2><div class="body">
-<p>This is the section I would want an interviewer to read.</p>
-<ul><li><strong>Its labels are partly made by rules.</strong> Reliable records of which street flooded on which day are hard to find. When no ground truth is supplied, the training labels come from formulas. A model trained that way learns the formulas.</li><li><strong>Its accuracy is measured on its own training data.</strong> That number is always flattering, so I do not quote it anywhere on this site.</li><li><strong>Some terrain values are simulated.</strong> The hotspot map and ward grades derive some inputs from coordinates when real survey data is absent.</li></ul>
-<p>The pipeline works end to end and is ready for better data. It should not be used to decide who leaves their home.</p>
+<section class="chap" id="what-the-flood-model-learns-from"><h2>What the flood model learns from</h2><div class="body">
+<p>A model is only as good as its examples, so this is the section I would want an interviewer to read.</p>
+<ul><li><strong>Labels from rules, until records arrive.</strong> Reliable records of which street flooded on which day are hard to find. When none are supplied, formulas create the training labels, so the model learns those formulas. The pipeline accepts real records as soon as they exist.</li><li><strong>A score I chose to hold back.</strong> So far, accuracy has been measured on the model’s own training data. That number is always flattering, so I do not quote it anywhere on this site.</li><li><strong>Terrain filled in where surveys are absent.</strong> The hotspot map and ward grades derive some inputs from coordinates when there is no survey data, and real surveys can take their place.</li></ul>
+<p>The pipeline works end to end and is ready for better data. Until it has been tested on real floods it is a research tool, and it should not be used to decide who leaves their home.</p>
 </div></section>
 <section class="chap" id="training-in-the-browser"><h2>Training in the browser</h2><div class="body">
 <p>One screen lets you upload a table of records and train on it without sending it to a server. It accepts between ten and 100,000 rows and up to 50 MB. The code, written in TypeScript, builds boosted decision trees and a small neural network, plus a compressed version of that network. Their weighted votes form the prediction.</p>
@@ -112,7 +112,7 @@ above .85   critical</pre></li>
 </div></section>
 <section class="chap" id="what-i-would-do-next"><h2>What I would do next</h2><div class="body">
 <p>Real labels come first. City drainage complaints, rescue call logs and satellite images of past floods could provide them, and even a few hundred verified events would be worth more than a million generated rows.</p>
-<p>Then honest evaluation: train on some years, test on later ones, and publish the result, including the misses. After that the outbreak rule deserves a baseline that remembers the same season in earlier years, which would stop a slow climb from hiding in its own average.</p>
+<p>Then a fair evaluation: train on some years, test on later ones, and publish the full result, hits and misses together. After that the outbreak rule deserves a baseline that remembers the same season in earlier years, which would stop a slow climb from hiding in its own average.</p>
 <p>Nothing in this project is medical advice, and the reports say so.</p>
 </div></section>
 </div>

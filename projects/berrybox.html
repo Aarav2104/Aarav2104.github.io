@@ -41,7 +41,7 @@
     <p class="btns rise" style="--d: 2"><a class="btn solid" href="https://aarav2104.github.io/Berry_Box/">Open the gallery</a> <a class="btn" href="https://github.com/Aarav2104/Berry_Box">Read the code</a></p>
   </div>
 </header>
-<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#what-works-today">What works today</a><a href="#try">Flip the switch</a><a href="#one-place-for-all-the-cloud-code">One place for all the cloud code</a><a href="#one-photo-on-its-way-to-the-cloud">One photo, on its way to the cloud</a><a href="#the-contract">The contract</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#what-has-to-be-right-before-it-goes-live">What has to be right before it goes live</a><a href="#what-is-unfinished">What is unfinished</a></nav>
+<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#what-works-today">What works today</a><a href="#try">Flip the switch</a><a href="#one-place-for-all-the-cloud-code">One place for all the cloud code</a><a href="#one-photo-on-its-way-to-the-cloud">One photo, on its way to the cloud</a><a href="#the-contract">The contract</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#what-has-to-be-right-before-it-goes-live">What has to be right before it goes live</a><a href="#what-gets-built-next">What gets built next</a></nav>
 <div class="read" aria-hidden="true"></div>
 <div class="cover story w-paper" id="story">
 <section class="chap" id="the-problem"><h2>The problem</h2><div class="body">
@@ -123,8 +123,8 @@ GET /photos/:id/download
 <section class="chap" id="what-has-to-be-right-before-it-goes-live"><h2>What has to be right before it goes live</h2><div class="body">
 <ul><li><strong>The bucket stays closed.</strong> No public access, with every read and write through short-lived links.</li><li><strong>Ownership is checked on the server.</strong> Knowing a photo’s number must not be enough to delete it.</li><li><strong>The function gets the smallest permissions.</strong> Read originals, write thumbnails, add a row, and nothing else.</li><li><strong>File types are checked twice.</strong> A browser check is a courtesy. The Lambda function must look at the actual contents.</li><li><strong>Costs have a ceiling.</strong> A budget alarm and a storage limit per person come before the first real user.</li></ul>
 </div></section>
-<section class="chap" id="what-is-unfinished"><h2>What is unfinished</h2><div class="body">
-<p>The AWS side does not exist yet, and the two versions of the front end need to become one. The storage meter estimates a fixed size for every picture. Browser storage is small, so a handful of large photos will fill it.</p>
+<section class="chap" id="what-gets-built-next"><h2>What gets built next</h2><div class="body">
+<p>The gallery works today, and the AWS side is the next build. It is designed and not built yet, with every route already written down. Along the way the two versions of the front end become one, the storage meter moves from an estimate to real file sizes, and cloud storage makes room for large photos, since a browser holds only a handful of them.</p>
 <p>The order I would follow is Cognito first, then uploads, then the resize function, then the database. Each step can be tested alone, because the contract says what it must return. I would describe all of it in infrastructure code from the first day, so that the whole thing can be created, checked and removed with one command.</p>
 </div></section>
 </div>
