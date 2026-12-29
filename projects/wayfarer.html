@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wayfarer, a project by Aarav Garg</title>
+<meta name="description" content="How Wayfarer turns a plain-language errand list into a day that respects opening hours, deadlines and travel time.">
+<meta property="og:title" content="Wayfarer, a project by Aarav Garg">
+<meta property="og:description" content="How Wayfarer turns a plain-language errand list into a day that respects opening hours, deadlines and travel time.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://aarav2104.github.io/projects/wayfarer.html">
+<link rel="canonical" href="https://aarav2104.github.io/projects/wayfarer.html">
+<meta property="og:image" content="https://aarav2104.github.io/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1626">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<header class="bar">
+  <a class="home" href="../index.html" aria-label="Aarav Garg, home">AG</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">Work</a>
+    <a href="../index.html#experience" class="wide">Experience</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <button class="motion" type="button" aria-label="Pause motion"><svg class="halt" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg><svg class="go" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 1.500l12 7.500-12 7.500z"/></svg></button>
+  </nav>
+</header>
+
+<canvas id="dots" aria-hidden="true"></canvas>
+<main>
+<header class="p-hero w-wayfarer" data-shape="place" data-seat=".46 -.04 .6" data-seat-small="0 .5 .33">
+  <div class="p-in here">
+    <h1 data-letters style="view-transition-name: t-wayfarer">Wayfarer</h1>
+    <p class="p-lead rise">Type your errands the way you would text them to a friend. Get a route that reaches every place while it is still open.</p>
+    <dl class="spec rise" style="--d: 1"><div><dt>Kind</dt><dd>Errand planner with a live map</dd></div><div><dt>Built with</dt><dd>Python, FastAPI, Google OR-Tools, Leaflet, Gemini</dd></div><div><dt>Data</dt><dd>OpenStreetMap places, hours and roads</dd></div></dl>
+    <p class="btns rise" style="--d: 2"><a class="btn solid" href="https://wayfarer-21-3zawd7cg2y97shr3a9exz2.streamlit.app/">See the project page</a> <a class="btn" href="https://github.com/Aarav2104/Wayfarer-2.1">Read the code</a></p>
+  </div>
+</header>
+<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#from-a-sentence-to-a-route">From a sentence to a route</a><a href="#try">Plan an afternoon</a><a href="#why-a-solver-and-not-a-language-model">Why a solver, and not a language model</a><a href="#being-honest-about-uncertain-data">Being honest about uncertain data</a><a href="#the-numbers-behind-a-plan">The numbers behind a plan</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#on-the-road">On the road</a><a href="#what-it-cannot-do-yet">What it cannot do yet</a></nav>
+<div class="read" aria-hidden="true"></div>
+<div class="cover story w-paper" id="story">
+<section class="chap" id="the-problem"><h2>The problem</h2><div class="body">
+<p>Maps are excellent at one question: how do I get from here to there? A day of errands asks a different one. In what order, and to which branch, so that nothing is shut when I arrive?</p>
+<p>The nearest bank may close in twenty minutes. The pharmacy next door is open until ten, so it can wait. There are four pharmacies, and the best one depends on where the bank sends you. Three errands with a few candidate places each already give more combinations than anyone wants to compare in their head.</p>
+<p>Wayfarer takes a sentence, finds real places nearby, and hands the whole puzzle to a solver built for delivery routes. It returns an ordered plan with arrival times, a reason for each stop, and a plain explanation for anything that could not fit.</p>
+</div></section>
+</div>
+<section class="pull w-wayfarer" data-shape="compass" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>The nearest place is often the wrong place.</p></section>
+<div class="cover story w-paper">
+<section class="flow" id="from-a-sentence-to-a-route"><div class="wrap"><h2>From a sentence to a route</h2><p>Five stages. The language model appears in the first, and the ordering is left entirely to mathematics. The places and times below are invented.</p><ol><li><div><h3>Understand the sentence</h3><p>Gemini turns the text into a fixed structure: what kind of place, any deadline, any time to spend there. The input is limited to 500 characters and ten tasks, and the answer is checked against a schema before it is used. If Gemini is unavailable, a set of keyword rules does the job, less gracefully but reliably.</p></div><pre>"bank before 2, medicines, parcel"
+
+[
+  { type: bank,        <b>before: 14:00</b> },
+  { type: pharmacy },
+  { type: post_office }
+]</pre></li>
+<li><div><h3>Find real candidates</h3><p>Each task becomes a search for actual places around you, using OpenStreetMap data. Results are cached for ten minutes, so changing your mind does not repeat the search.</p></div><pre>pharmacy → 3 candidates
+
+  A   0.4 km   Mo-Su 08:00-22:00
+  B   1.1 km   Mo-Sa 09:00-18:00
+  C   1.9 km   <b>no hours listed</b></pre></li>
+<li><div><h3>Read the opening hours</h3><p>OpenStreetMap stores hours in a compact notation. A parser turns it into minutes of the day. When it cannot read an entry it returns nothing at all, and the plan marks those hours as unknown. It never guesses.</p></div><pre>"Mo-Fr 09:00-17:00; Sa 09:00-13:00"
+
+Monday    [(540, 1020)]
+Saturday  [(540, 780)]
+Sunday    []
+
+"ask at the counter"
+          <b>None</b></pre></li>
+<li><div><h3>Solve the day</h3><p>OR-Tools receives the travel times, the length of each visit and the windows in which arrival is allowed. It chooses one candidate for each task and an order for all of them. The search has two seconds.</p></div><pre>minimise   total travel time
+
+such that  one place per task
+           arrive while open
+           arrive before deadline
+
+skipping a task costs <b>100,000</b></pre></li>
+<li><div><h3>Explain the answer</h3><p>Every stop carries the reason it sits where it does. Every task that was left out carries one too. A plan you do not understand is a plan you will not follow.</p></div><pre>1:24 pm  Bank
+  <b>Early because it closes at 2:00 pm</b>
+
+1:51 pm  Pharmacy A
+  Nearest next stop
+
+dropped: Parcel
+  It does not fit before its deadline
+  or closing time together with your
+  other tasks.</pre></li>
+</ol></div></section>
+<section class="demo w-wayfarer" id="try"><div class="wrap"><div class="demo-head"><h2>Plan an afternoon</h2><p>A small invented town. Choose the errands and the time you leave. The planner checks every order and every branch, then says why. Leave later and watch the plan fall apart politely.</p></div><div data-demo="planner"></div></div></section>
+<section class="chap" id="why-a-solver-and-not-a-language-model"><h2>Why a solver, and not a language model</h2><div class="body">
+<p>Asking a language model to order the errands gives an answer that reads well. It may also send you to a bank that shut an hour ago, because fluent text and correct arithmetic are separate skills.</p>
+<p>This puzzle has a name in operations research: vehicle routing with time windows. There is one vehicle, which is you. OR-Tools solves it with a quick first route and then two seconds of improvement, using a method called guided local search that is good at climbing out of mediocre answers.</p>
+<p>Several branches of the same shop fit neatly into this. All the pharmacies go into one group from which the solver may visit at most one. Leaving out the whole group is allowed, at a penalty so large that it happens only when the task truly cannot fit.</p>
+<figure class="codebit"><pre>def test_closing_bank_goes_first_even_when_farther():
+    now = 13 * 60 + 20
+    bank = planner.Task(&#x27;bank&#x27;, &#x27;Bank&#x27;, 15,
+        [C(0.05, 0, &#x27;Bank&#x27;, [(540, 840)])])
+    pharm = planner.Task(&#x27;ph&#x27;, &#x27;Pharmacy&#x27;, 10,
+        [C(0.008, 0, &#x27;Pharm&#x27;)])
+    r = planner.plan(START, now, [pharm, bank])
+    assert [s[&#x27;task_id&#x27;] for s in r[&#x27;stops&#x27;]][0] == &#x27;bank&#x27;</pre><figcaption><a href="https://github.com/Aarav2104/Wayfarer-2.1/blob/HEAD/backend/tests/test_wayfarer.py">tests/test_wayfarer.py</a> The idea of the project as a test. The bank is about six times farther away and still goes first, because it closes at two.</figcaption></figure>
+</div></section>
+</div>
+<section class="pull w-wayfarer" data-shape="clock" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>If the hours are unknown, say unknown.</p></section>
+<div class="cover story w-paper">
+<section class="chap" id="being-honest-about-uncertain-data"><h2>Being honest about uncertain data</h2><div class="body">
+<p>Open map data is generous and incomplete. Many shops have no hours listed. The tempting fix is to assume nine to six, and it would be wrong exactly when it hurts.</p>
+<p>Instead, uncertainty is carried all the way to the screen. Unreadable hours stay unknown. The app can look hours up on the web through Gemini, but a result counts only if the same parser can read it, and it is labelled as unverified. When the road-routing server does not answer, travel time falls back to straight-line distance stretched by 1.3, at a modest 22 km/h by car or 4.8 km/h on foot.</p>
+</div></section>
+<section class="chap" id="the-numbers-behind-a-plan"><h2>The numbers behind a plan</h2><div class="body">
+<dl class="dials"><div><dt>2 s</dt><dd><b>of solving time</b>Enough for a handful of errands, short enough that replanning feels immediate.</dd></div><div><dt>15 min</dt><dd><b>assumed for a bank visit</b>Every kind of place has a starting guess: 5 for a cash machine, 10 for a pharmacy, 20 for groceries, 30 for a clinic.</dd></div><div><dt>3</dt><dd><b>votes for the starting guess</b>Real visits are averaged with the default counted three times, so one long queue does not rewrite the plan. The last 20 visits count.</dd></div><div><dt>10</dt><dd><b>tasks at most</b>More than that is a delivery round.</dd></div><div><dt>150</dt><dd><b>Gemini calls a day</b>A hard cap across the app, after which the keyword rules take over.</dd></div></dl>
+</div></section>
+<section class="chap" id="decisions-and-what-they-replaced"><h2>Decisions, and what they replaced</h2><div class="body">
+<table class="ledger"><thead><tr><th scope="col">Choice</th><th scope="col">Instead of</th><th scope="col">Because</th></tr></thead><tbody><tr><th scope="row">A constraint solver for the order</th><td data-l="Instead of: ">A language model</td><td data-l="Because: ">Closing times are hard limits. The solver treats them that way.</td></tr><tr><th scope="row">Several candidates for each errand</th><td data-l="Instead of: ">The nearest one</td><td data-l="Because: ">A slightly farther branch on the way to the next stop is often better.</td></tr><tr><th scope="row">Dropping a task with a reason</th><td data-l="Instead of: ">Refusing the whole plan</td><td data-l="Because: ">Four errands out of five is still a good afternoon, if you know which one is missing and why.</td></tr><tr><th scope="row">OpenStreetMap services</th><td data-l="Instead of: ">A paid maps API</td><td data-l="Because: ">No billing account is needed to run it, and the data can be inspected and corrected by anyone.</td></tr><tr><th scope="row">One HTML file for the map</th><td data-l="Instead of: ">A front-end framework</td><td data-l="Because: ">The interface is a map and a list. It loads quickly and needs no build step.</td></tr><tr><th scope="row">Keyword rules as a backup</th><td data-l="Instead of: ">An error message</td><td data-l="Because: ">The planner should keep working when the model does not.</td></tr></tbody></table>
+</div></section>
+<figure class="shot "><img src="../assets/wayfarer.webp" width="1500" height="930" loading="lazy" alt="Illustration of the Wayfarer map with numbered stops joined by a route, and the plan listed beside it"><figcaption>An illustration of the interface, drawn with sample data.</figcaption></figure>
+<section class="chap" id="on-the-road"><h2>On the road</h2><div class="body">
+<p>A plan starts to age as soon as you leave the house. The map follows your position, reads directions aloud, and replans when things change. Finish early, get stuck in a queue or decide to skip a stop, and the remaining errands are solved again from where you stand.</p>
+<p>You can also overrule it. Pin a particular branch and the solver arranges everything else around your choice.</p>
+<p>Thirteen automated tests cover the parts that would hurt most if they broke: closing times, impossible deadlines, conflicting deadlines, pinned places and the hours notation. They run on GitHub whenever the code changes.</p>
+</div></section>
+<section class="chap" id="what-it-cannot-do-yet"><h2>What it cannot do yet</h2><div class="body">
+<ul><li><strong>It is only as good as the map.</strong> If a shop has moved and nobody has updated OpenStreetMap, the plan will send you to the old address.</li><li><strong>There is no live traffic.</strong> Travel times come from road data and typical speeds.</li><li><strong>Learned visit times are fragile.</strong> They are kept in a file, and the free hosting tier can wipe it on restart.</li><li><strong>The free server sleeps.</strong> The first request after a quiet spell is slow.</li><li><strong>Shared public services set the pace.</strong> The address lookup allows one request a second, which is fine for a person and wrong for a crowd.</li></ul>
+<h3>What I would build next</h3>
+<p>Confidence, shown on the timeline. A stop whose hours were checked last week and a stop whose hours came from a web search should not look the same. I would also store visit times in a real database, so that the estimates keep improving across restarts.</p>
+</div></section>
+</div>
+</main>
+<a class="next w-guard" href="real-guard.html" data-shape="shield" data-seat=".48 0 .58" data-seat-small="0 .42 .36">
+  <span class="next-in"><span class="q">Next project</span>
+  <span class="name" data-letters style="view-transition-name: t-real-guard">Real Guard</span>
+  <span class="about rise">A border check for personal data.</span></span>
+</a>
+<footer class="foot w-ink"><a href="../index.html#work">All projects</a><a href="mailto:aaravkg21@gmail.com">Email Aarav</a><a href="https://github.com/Aarav2104">GitHub</a><a href="https://www.linkedin.com/in/aarav-garg-aar0021/">LinkedIn</a><a href="../assets/Aarav_Garg_Resume.pdf">Resume (PDF)</a></footer>
+<script src="../js/solids.js" defer></script>
+<script src="../js/jarvis.js" defer></script>
+<script src="../js/forms.js" defer></script>
+<script src="../js/dots.js" defer></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/demos.js" defer></script>
+<script src="../js/answers.js" defer></script>
+<script src="../js/interview.js" defer></script>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

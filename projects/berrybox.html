@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BerryBox, a project by Aarav Garg</title>
+<meta name="description" content="How BerryBox was designed as a complete photo gallery first, with a written contract for the AWS backend that comes next.">
+<meta property="og:title" content="BerryBox, a project by Aarav Garg">
+<meta property="og:description" content="How BerryBox was designed as a complete photo gallery first, with a written contract for the AWS backend that comes next.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://aarav2104.github.io/projects/berrybox.html">
+<link rel="canonical" href="https://aarav2104.github.io/projects/berrybox.html">
+<meta property="og:image" content="https://aarav2104.github.io/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1626">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<header class="bar">
+  <a class="home" href="../index.html" aria-label="Aarav Garg, home">AG</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">Work</a>
+    <a href="../index.html#experience" class="wide">Experience</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <button class="motion" type="button" aria-label="Pause motion"><svg class="halt" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg><svg class="go" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 1.500l12 7.500-12 7.500z"/></svg></button>
+  </nav>
+</header>
+
+<canvas id="dots" aria-hidden="true"></canvas>
+<main>
+<header class="p-hero w-berry" data-shape="berry" data-seat=".48 -.02 .6" data-seat-small="0 .5 .36">
+  <div class="p-in here">
+    <h1 data-letters style="view-transition-name: t-berrybox">BerryBox</h1>
+    <p class="p-lead rise">A photo gallery that works today without a server, and a written contract for the cloud that comes next.</p>
+    <dl class="spec rise" style="--d: 1"><div><dt>Kind</dt><dd>Front end with a planned AWS backend</dd></div><div><dt>Built with</dt><dd>HTML, CSS, JavaScript</dd></div><div><dt>Status</dt><dd>Gallery finished, cloud side designed and not built</dd></div></dl>
+    <p class="btns rise" style="--d: 2"><a class="btn solid" href="https://aarav2104.github.io/Berry_Box/">Open the gallery</a> <a class="btn" href="https://github.com/Aarav2104/Berry_Box">Read the code</a></p>
+  </div>
+</header>
+<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#what-works-today">What works today</a><a href="#try">Flip the switch</a><a href="#one-place-for-all-the-cloud-code">One place for all the cloud code</a><a href="#one-photo-on-its-way-to-the-cloud">One photo, on its way to the cloud</a><a href="#the-contract">The contract</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#what-has-to-be-right-before-it-goes-live">What has to be right before it goes live</a><a href="#what-is-unfinished">What is unfinished</a></nav>
+<div class="read" aria-hidden="true"></div>
+<div class="cover story w-paper" id="story">
+<section class="chap" id="the-problem"><h2>The problem</h2><div class="body">
+<p>Student cloud projects often begin in the console. A bucket here, a function there, permissions copied from a tutorial, and an interface squeezed in on the last evening. When the free credits run out, nothing is left to show.</p>
+<p>BerryBox goes the other way. The gallery came first, complete enough to use: sign in, upload, search, sort, favourite, download, delete. It runs in a browser with nothing behind it. Only then did I write down exactly what a cloud backend must provide for the same screens to work with real accounts and real storage.</p>
+<p>So this page describes two things. One is finished and you can open it. The other is a design, and I will mark clearly which is which.</p>
+</div></section>
+</div>
+<section class="pull w-berry" data-shape="cloud" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>Build the screen first. Then ask the cloud for exactly what it needs.</p></section>
+<div class="cover story w-paper">
+<figure class="shot "><img src="../assets/berry-gallery.webp" width="1300" height="924" loading="lazy" alt="The BerryBox dashboard with a grid of photographs, a search box, an upload panel and a storage meter"><figcaption>The working gallery, in the browser, with sample pictures.</figcaption></figure>
+<section class="chap" id="what-works-today"><h2>What works today</h2><div class="body">
+<p>The published gallery keeps its data in the browser’s own storage. That sounds like a shortcut, and it brings a real benefit: anyone can try every feature within seconds, with no account and no risk.</p>
+<ul><li><strong>Upload</strong> by choosing a file. JPG, PNG and WebP are accepted, up to 10 MB.</li><li><strong>Find</strong> a picture by name, by category, or by date in either direction. Six pictures fill a page.</li><li><strong>Keep</strong> favourites in their own view.</li><li><strong>Download</strong> the original file under its proper name and extension.</li><li><strong>Delete</strong> only after a second question that names the photo.</li></ul>
+<p>The sign-in screen belongs to the demonstration. It remembers a name so the interface can greet you, and it does not check a password. Real identity is the first job of the backend.</p>
+</div></section>
+<section class="demo w-berry" id="try"><div class="wrap"><div class="demo-head"><h2>Flip the switch</h2><p>Choose where BerryBox runs, then press an action and follow the call. A filled dot means the step exists in the code. A hollow dot means it is designed and still to be built.</p></div><div data-demo="cloud"></div></div></section>
+<section class="chap" id="one-place-for-all-the-cloud-code"><h2>One place for all the cloud code</h2><div class="body">
+<p>The repository holds two versions of the front end. The published pages use a small script made for the original screens. A second version, in <code>app.js</code>, was written with the cloud in mind and is not connected to those pages yet.</p>
+<p>Its central idea is a class called <code>AwsService</code>. Every screen talks to it, and it alone knows whether the data comes from the browser or from AWS. The gallery asks for photos, and never for a bucket.</p>
+<figure class="codebit"><pre>class AwsService {
+  async photos() {
+    return this.demo
+      ? store.get(&#x27;berry-photos&#x27;, seedPhotos)
+      : this.request(&#x27;/photos&#x27;);
+  }
+  async deletePhoto(id) {
+    if (!this.demo)
+      return this.request(`/photos/${id}`,
+                          { method: &#x27;DELETE&#x27; });
+  }
+}</pre><figcaption><a href="https://github.com/Aarav2104/Berry_Box/blob/HEAD/app.js">app.js</a> Reformatted here for reading. Demo and live share one method, so no screen has to know the difference.</figcaption></figure>
+<p>In live mode, sign-in and sign-up stop with a clear message asking for the identity service to be connected. They do not pretend to succeed.</p>
+</div></section>
+<section class="flow" id="one-photo-on-its-way-to-the-cloud"><div class="wrap"><h2>One photo, on its way to the cloud</h2><p>The planned path of an upload. The browser’s side of steps two and three is written. Everything on AWS is a design.</p><ol><li><div><h3>Prove who you are</h3><p>Amazon Cognito signs the user in and returns a token. The browser attaches it to every later request, and API Gateway refuses anything without a valid one. BerryBox itself never sees or stores a password.</p></div><pre>Cognito → access token
+
+every request:
+Authorization: Bearer <b>eyJ…</b>
+
+(planned)</pre></li>
+<li><div><h3>Ask for permission to upload</h3><p>The browser sends only the name, type and size. The answer is a presigned address: a link to one spot in the storage bucket, which accepts one file and expires soon after.</p></div><pre>POST /uploads
+{ name, type, size }
+
+→ {
+  uploadUrl: "https://…s3…",
+  key: "<b>originals/u1/8c2f.jpg</b>"
+}</pre></li>
+<li><div><h3>Send the file straight to storage</h3><p>The photo travels from the browser to Amazon S3 directly. It does not pass through a server of mine, so a ten-megabyte picture costs no computing time and cannot clog the API.</p></div><pre>PUT  uploadUrl
+     <b>the original file</b>
+
+then
+
+POST /photos
+{ key, name, size }</pre></li>
+<li><div><h3>Let the arrival do the work</h3><p>A new object in S3 triggers a Lambda function. It makes a smaller version for the grid, leaves the original untouched and records the details. Nothing runs, and nothing is billed for computing, while no photos arrive.</p></div><pre>S3 ObjectCreated
+  → Lambda
+      resize for the grid
+      keep the original
+      <b>write a row to RDS</b>
+
+(planned)</pre></li>
+<li><div><h3>Show the gallery</h3><p>The gallery asks for its list and receives details with the addresses of the small images. The original is fetched only when somebody presses download, through another short-lived link.</p></div><pre>GET /photos
+→ id, name, url,
+  createdAt, size, favorite
+
+GET /photos/:id/download
+→ { url: "<b>expires soon</b>" }</pre></li>
+</ol></div></section>
+<section class="chap" id="the-contract"><h2>The contract</h2><div class="body">
+<p>Eight routes connect the two halves. Writing them down before building anything showed me what was missing. The download route, for example, appeared only when I asked how to fetch an original without making the bucket public.</p>
+<table class="ledger"><thead><tr><th scope="col">Route</th><th scope="col">Sends</th><th scope="col">Expects</th></tr></thead><tbody><tr><th scope="row">GET /photos</th><td data-l="Sends: ">Search text, category, favourites</td><td data-l="Expects: ">A list of photo records</td></tr><tr><th scope="row">POST /uploads</th><td data-l="Sends: ">File name, type and size</td><td data-l="Expects: ">A presigned address and a storage key</td></tr><tr><th scope="row">POST /photos</th><td data-l="Sends: ">The key, name and size</td><td data-l="Expects: ">The stored record</td></tr><tr><th scope="row">PATCH /photos/:id</th><td data-l="Sends: ">A changed name or favourite</td><td data-l="Expects: ">The updated record</td></tr><tr><th scope="row">DELETE /photos/:id</th><td data-l="Sends: ">Nothing more</td><td data-l="Expects: ">Confirmation</td></tr><tr><th scope="row">GET and PATCH /profile</th><td data-l="Sends: ">A changed name</td><td data-l="Expects: ">Profile and storage used</td></tr><tr><th scope="row">GET /photos/:id/download</th><td data-l="Sends: ">Nothing more</td><td data-l="Expects: ">A short-lived link to the original</td></tr></tbody></table>
+</div></section>
+</div>
+<section class="pull w-berry" data-shape="lock" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>Private by default. Links that expire.</p></section>
+<div class="cover story w-paper">
+<section class="chap" id="decisions-and-what-they-replaced"><h2>Decisions, and what they replaced</h2><div class="body">
+<table class="ledger"><thead><tr><th scope="col">Choice</th><th scope="col">Instead of</th><th scope="col">Because</th></tr></thead><tbody><tr><th scope="row">Presigned uploads</th><td data-l="Instead of: ">Sending files through an API</td><td data-l="Because: ">The API stays small and fast, and large files take the shortest route.</td></tr><tr><th scope="row">A function triggered by storage</th><td data-l="Instead of: ">A server that waits</td><td data-l="Because: ">Uploads come in bursts. A server would be idle nearly all day.</td></tr><tr><th scope="row">Keeping the original</th><td data-l="Instead of: ">Storing only the resized copy</td><td data-l="Because: ">People trust a gallery with the only copy of a memory.</td></tr><tr><th scope="row">A relational database for details</th><td data-l="Instead of: ">Reading names from the bucket</td><td data-l="Because: ">Search, sorting and favourites are questions for a database.</td></tr><tr><th scope="row">Plain JavaScript</th><td data-l="Instead of: ">A framework</td><td data-l="Because: ">There are five screens. I wanted to see how far the platform goes without help.</td></tr><tr><th scope="row">Demo mode as a feature</th><td data-l="Instead of: ">Demo mode as a mock-up</td><td data-l="Because: ">A project that works offline can always be shown.</td></tr></tbody></table>
+</div></section>
+<section class="chap" id="what-has-to-be-right-before-it-goes-live"><h2>What has to be right before it goes live</h2><div class="body">
+<ul><li><strong>The bucket stays closed.</strong> No public access, with every read and write through short-lived links.</li><li><strong>Ownership is checked on the server.</strong> Knowing a photo’s number must not be enough to delete it.</li><li><strong>The function gets the smallest permissions.</strong> Read originals, write thumbnails, add a row, and nothing else.</li><li><strong>File types are checked twice.</strong> A browser check is a courtesy. The Lambda function must look at the actual contents.</li><li><strong>Costs have a ceiling.</strong> A budget alarm and a storage limit per person come before the first real user.</li></ul>
+</div></section>
+<section class="chap" id="what-is-unfinished"><h2>What is unfinished</h2><div class="body">
+<p>The AWS side does not exist yet, and the two versions of the front end need to become one. The storage meter estimates a fixed size for every picture. Browser storage is small, so a handful of large photos will fill it.</p>
+<p>The order I would follow is Cognito first, then uploads, then the resize function, then the database. Each step can be tested alone, because the contract says what it must return. I would describe all of it in infrastructure code from the first day, so that the whole thing can be created, checked and removed with one command.</p>
+</div></section>
+</div>
+</main>
+<a class="next w-regen" href="regen.html" data-shape="papers" data-seat=".48 0 .58" data-seat-small="0 .42 .36">
+  <span class="next-in"><span class="q">Next project</span>
+  <span class="name" data-letters style="view-transition-name: t-regen">RE-Gen Core</span>
+  <span class="about rise">Research drafts that reference only the sources you gave them.</span></span>
+</a>
+<footer class="foot w-ink"><a href="../index.html#work">All projects</a><a href="mailto:aaravkg21@gmail.com">Email Aarav</a><a href="https://github.com/Aarav2104">GitHub</a><a href="https://www.linkedin.com/in/aarav-garg-aar0021/">LinkedIn</a><a href="../assets/Aarav_Garg_Resume.pdf">Resume (PDF)</a></footer>
+<script src="../js/solids.js" defer></script>
+<script src="../js/jarvis.js" defer></script>
+<script src="../js/forms.js" defer></script>
+<script src="../js/dots.js" defer></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/demos.js" defer></script>
+<script src="../js/answers.js" defer></script>
+<script src="../js/interview.js" defer></script>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

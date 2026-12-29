@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bio-SentinelX, a project by Aarav Garg</title>
+<meta name="description" content="How Bio-SentinelX reads weather, flood signals and illness reports together to raise an early warning, and what its models cannot claim.">
+<meta property="og:title" content="Bio-SentinelX, a project by Aarav Garg">
+<meta property="og:description" content="How Bio-SentinelX reads weather, flood signals and illness reports together to raise an early warning, and what its models cannot claim.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://aarav2104.github.io/projects/bio-sentinelx.html">
+<link rel="canonical" href="https://aarav2104.github.io/projects/bio-sentinelx.html">
+<meta property="og:image" content="https://aarav2104.github.io/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1626">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<header class="bar">
+  <a class="home" href="../index.html" aria-label="Aarav Garg, home">AG</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">Work</a>
+    <a href="../index.html#experience" class="wide">Experience</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <button class="motion" type="button" aria-label="Pause motion"><svg class="halt" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg><svg class="go" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 1.500l12 7.500-12 7.500z"/></svg></button>
+  </nav>
+</header>
+
+<canvas id="dots" aria-hidden="true"></canvas>
+<main>
+<header class="p-hero w-bio" data-shape="cell" data-seat=".5 0 .54" data-seat-small="0 .5 .36">
+  <div class="p-in here">
+    <h1 data-letters style="view-transition-name: t-bio-sentinelx">Bio-SentinelX</h1>
+    <p class="p-lead rise">Heavy rain today can mean a crowded clinic next week. This project reads the weather, the water and the case reports side by side.</p>
+    <dl class="spec rise" style="--d: 1"><div><dt>Kind</dt><dd>Climate and public health platform</dd></div><div><dt>Built with</dt><dd>React, TypeScript, FastAPI, scikit-learn, XGBoost, LightGBM, Gemini</dd></div><div><dt>Status</dt><dd>Research prototype, live demo paused</dd></div></dl>
+    <p class="btns rise" style="--d: 2"><a class="btn solid" href="https://github.com/Aarav2104/Bio-SentinelX">Read the code</a></p>
+  </div>
+</header>
+<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#the-outbreak-rule">The outbreak rule</a><a href="#try">Raise the alarm yourself</a><a href="#adding-the-weather">Adding the weather</a><a href="#the-flood-service">The flood service</a><a href="#where-the-flood-model-needs-caution">Where the flood model needs caution</a><a href="#training-in-the-browser">Training in the browser</a><a href="#privacy-and-quiet">Privacy and quiet</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#what-i-would-do-next">What I would do next</a></nav>
+<div class="read" aria-hidden="true"></div>
+<div class="cover story w-paper" id="story">
+<section class="chap" id="the-problem"><h2>The problem</h2><div class="body">
+<p>Climate and illness are usually watched by different people on different screens. The weather office knows it will rain. The city knows which drains are full. The clinic knows that more people than usual came in with fever. Each holds one piece of the same story.</p>
+<p>Bio-SentinelX puts the pieces on one page. For a location, it gathers current conditions, estimates flood risk, compares this week’s reported illness with recent weeks, and turns the result into a report a person can act on.</p>
+<p>It is the largest project here, with a React interface, a separate Python service for floods and more than thirty service modules. It is also the one where I learned most about the distance between a model that runs and a model that deserves trust. This page covers both.</p>
+</div></section>
+</div>
+<section class="pull w-bio" data-shape="rain" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>The rain arrives before the fever does.</p></section>
+<div class="cover story w-paper">
+<section class="chap" id="the-outbreak-rule"><h2>The outbreak rule</h2><div class="body">
+<p>The part I would defend first is the simplest. India’s disease surveillance programme groups illness into syndromes that a health worker can recognise without a laboratory: watery diarrhoea, fever, respiratory infection, jaundice and others. Bio-SentinelX adds up the reports for each one, week by week, in each district.</p>
+<p>It then asks an old statistical question. Is this week unusual, compared with the last few?</p>
+<dl class="dials"><div><dt>4</dt><dd><b>weeks of memory</b>The average and the spread of recent weeks form the baseline for each syndrome and district.</dd></div><div><dt>+1σ</dt><dd><b>watch</b>More than one standard deviation above the average. Look again tomorrow.</dd></div><div><dt>+2σ</dt><dd><b>alert</b>The usual threshold for “this is probably not chance”. An alert is written, with the number of extra cases.</dd></div><div><dt>+3σ</dt><dd><b>outbreak</b>Far outside anything recent. The district takes on its worst syndrome’s status.</dd></div><div><dt>2</dt><dd><b>weeks needed before it speaks</b>With less history than that there is no baseline, and the rule stays silent.</dd></div></dl>
+<p>A threshold like this has a real advantage over a neural network. A health officer can check it with a pencil.</p>
+<h3>The pencil found a bug</h3>
+<p>Checking it that way for this page exposed a mistake. The first version took the latest four weeks as the baseline, and the latest week is the one being tested. A week cannot stand far above an average it belongs to. With four numbers, the highest possible score is 1.73 standard deviations, so the code could say “watch” and could never reach “alert”, however many people fell ill.</p>
+<p>The fix was to leave the current week out of its own baseline. That brought out a second gap: after several identical weeks the spread is zero, and nothing can be measured against zero. The rule now treats the spread as at least one case, so a jump from 5 to 60 counts as the outbreak it is. The demonstration below runs both versions, so you can see the alarm stay silent and then work.</p>
+</div></section>
+<section class="demo w-bio" id="try"><div class="wrap"><div class="demo-head"><h2>Raise the alarm yourself</h2><p>Drag the bars, or use the arrow keys. The last bar is this week. Compare the corrected rule with the first version. Then try a slow climb, and watch even the corrected rule get used to it.</p></div><div data-demo="outbreak"></div></div></section>
+<section class="chap" id="adding-the-weather"><h2>Adding the weather</h2><div class="body">
+<p>Counts alone arrive late, because people fall ill before they are counted. Weather arrives early. So each syndrome also carries a set of climate conditions that make it more likely, and a multiplier for each.</p>
+<table class="ledger"><thead><tr><th scope="col">Syndrome</th><th scope="col">Raised by</th><th scope="col">Why it matters</th></tr></thead><tbody><tr><th scope="row">Fever, such as dengue</th><td data-l="Raised by: ">Humidity above 70%, 25 to 35 °C, dense vegetation, wet soil</td><td data-l="Why it matters: ">Mosquitoes breed in warm places with standing water.</td></tr><tr><th scope="row">Watery diarrhoea</th><td data-l="Raised by: ">Rain above 100 mm, heat, humidity, saturated soil</td><td data-l="Why it matters: ">Flood water carries sewage into drinking water.</td></tr><tr><th scope="row">Respiratory infection</th><td data-l="Raised by: ">Below 15 °C, dry air, poor air quality</td><td data-l="Why it matters: ">Cold and polluted air irritate the lungs and keep people indoors.</td></tr><tr><th scope="row">Jaundice</th><td data-l="Raised by: ">Rain above 150 mm, saturated soil</td><td data-l="Why it matters: ">Hepatitis A and E travel in contaminated water.</td></tr><tr><th scope="row">Snakebite</th><td data-l="Raised by: ">Rain above 50 mm, wet soil</td><td data-l="Why it matters: ">Flooded burrows push snakes towards houses.</td></tr></tbody></table>
+<p>These multipliers are written by hand from general knowledge of how the illnesses spread. They are not fitted to data. They explain an alert and give it context, and they never trigger one.</p>
+</div></section>
+<section class="flow" id="the-flood-service"><div class="wrap"><h2>The flood service</h2><p>A separate Python API answers one question: how likely is flooding here, and how deep? This is what a request passes through.</p><ol><li><div><h3>Describe the place and the sky</h3><p>A request holds rainfall over several periods, river flow, terrain, soil, land cover, the state of the drains, and recent flood history. Missing values are filled with documented defaults.</p></div><pre>rainfall_24h_mm      118
+soil_moisture_pct     64
+elevation_m            9
+drainage_capacity_pct 45
+river_discharge_m3s  310</pre></li>
+<li><div><h3>Turn it into features that mean something</h3><p>The service computes how much rain the ground cannot absorb, using a standard hydrology method called the curve number. It adds measures for drainage stress and vulnerable terrain. The model ends up with 44 features, and five of them are engineered from the rest.</p></div><pre>rain_accumulation_ratio
+runoff_coefficient
+drainage_stress
+terrain_vulnerability
+composite_risk_index
+
++ 39 measured = <b>44 features</b></pre></li>
+<li><div><h3>Ask three models, then a fourth</h3><p>A random forest, XGBoost and LightGBM each give an opinion. A logistic regression learns how much to trust each of them. The result is calibrated, with the aim that “70%” should mean seven times out of ten.</p></div><pre>random forest  ┐
+XGBoost        ├→ logistic → calibrate
+LightGBM       ┘
+
+probability  <b>0.71</b></pre></li>
+<li><div><h3>Put it into words people use</h3><p>The probability becomes one of five levels, and a second model estimates depth. If the depth model is missing, a formula based on the physics of runoff takes its place. Wards receive a readiness grade from A to F.</p></div><pre>below .20   safe
+      .40   low
+      .65   medium
+      .85   high
+above .85   critical</pre></li>
+</ol></div></section>
+</div>
+<section class="pull w-bio" data-shape="bell" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>A confident number is easy. An honest one takes longer.</p></section>
+<div class="cover story w-paper">
+<section class="chap" id="where-the-flood-model-needs-caution"><h2>Where the flood model needs caution</h2><div class="body">
+<p>This is the section I would want an interviewer to read.</p>
+<ul><li><strong>Its labels are partly made by rules.</strong> Reliable records of which street flooded on which day are hard to find. When no ground truth is supplied, the training labels come from formulas. A model trained that way learns the formulas.</li><li><strong>Its accuracy is measured on its own training data.</strong> That number is always flattering, so I do not quote it anywhere on this site.</li><li><strong>Some terrain values are simulated.</strong> The hotspot map and ward grades derive some inputs from coordinates when real survey data is absent.</li></ul>
+<p>The pipeline works end to end and is ready for better data. It should not be used to decide who leaves their home.</p>
+</div></section>
+<section class="chap" id="training-in-the-browser"><h2>Training in the browser</h2><div class="body">
+<p>One screen lets you upload a table of records and train on it without sending it to a server. It accepts between ten and 100,000 rows and up to 50 MB. The code, written in TypeScript, builds boosted decision trees and a small neural network, plus a compressed version of that network. Their weighted votes form the prediction.</p>
+<p>I built it to understand what happens inside <code>model.fit()</code>. The trees and the network are real implementations. One flaw remains: the training curve drawn for the tree model is generated for display and does not record actual progress. It should be replaced with measured loss.</p>
+</div></section>
+<figure class="shot "><img src="../assets/bio-flood.webp" width="900" height="769" loading="lazy" alt="The flood screen of Bio-SentinelX with a graph of river discharge"><figcaption>The river view, drawn from GloFAS river-flow forecasts. It gives the flood estimate its context.</figcaption></figure>
+<section class="chap" id="privacy-and-quiet"><h2>Privacy and quiet</h2><div class="body">
+<p>Health notes are personal. Before text leaves the device, a filter looks for names, phone numbers, email addresses, identity numbers, addresses and family relations, and removes them. The app keeps a log of what stayed on the device and what was sent. Pattern matching catches the obvious cases and will miss unusual ones, so it reduces risk and does not end it.</p>
+<p>Alerts have the opposite problem, because too many teach people to ignore them all. After a critical alert the app waits two hours before another of its kind, four hours after a warning, and ten after a piece of information. Dismissing an alert stretches the wait. A critical one may break through if conditions change sharply.</p>
+</div></section>
+<section class="chap" id="decisions-and-what-they-replaced"><h2>Decisions, and what they replaced</h2><div class="body">
+<table class="ledger"><thead><tr><th scope="col">Choice</th><th scope="col">Instead of</th><th scope="col">Because</th></tr></thead><tbody><tr><th scope="row">A visible threshold for outbreaks</th><td data-l="Instead of: ">A trained classifier</td><td data-l="Because: ">Health workers have to explain an alert to somebody. Average and spread can be explained.</td></tr><tr><th scope="row">A separate Python service for floods</th><td data-l="Instead of: ">Everything in the browser</td><td data-l="Because: ">The scientific libraries live in Python, and the model can be replaced without touching the interface.</td></tr><tr><th scope="row">Three different models, combined</th><td data-l="Instead of: ">The single best one</td><td data-l="Because: ">They make different mistakes, and a small model on top learns when to trust which.</td></tr><tr><th scope="row">A physics fallback for depth</th><td data-l="Instead of: ">An error</td><td data-l="Because: ">A rough estimate that is labelled as such helps more than an empty box.</td></tr><tr><th scope="row">Removing identities on the device</th><td data-l="Instead of: ">Cleaning them on a server</td><td data-l="Because: ">By then they have already been sent.</td></tr></tbody></table>
+</div></section>
+<section class="chap" id="what-i-would-do-next"><h2>What I would do next</h2><div class="body">
+<p>Real labels come first. City drainage complaints, rescue call logs and satellite images of past floods could provide them, and even a few hundred verified events would be worth more than a million generated rows.</p>
+<p>Then honest evaluation: train on some years, test on later ones, and publish the result, including the misses. After that the outbreak rule deserves a baseline that remembers the same season in earlier years, which would stop a slow climb from hiding in its own average.</p>
+<p>Nothing in this project is medical advice, and the reports say so.</p>
+</div></section>
+</div>
+</main>
+<a class="next w-berry" href="berrybox.html" data-shape="berry" data-seat=".48 0 .58" data-seat-small="0 .42 .36">
+  <span class="next-in"><span class="q">Next project</span>
+  <span class="name" data-letters style="view-transition-name: t-berrybox">BerryBox</span>
+  <span class="about rise">A photo gallery with a cloud-shaped hole in it.</span></span>
+</a>
+<footer class="foot w-ink"><a href="../index.html#work">All projects</a><a href="mailto:aaravkg21@gmail.com">Email Aarav</a><a href="https://github.com/Aarav2104">GitHub</a><a href="https://www.linkedin.com/in/aarav-garg-aar0021/">LinkedIn</a><a href="../assets/Aarav_Garg_Resume.pdf">Resume (PDF)</a></footer>
+<script src="../js/solids.js" defer></script>
+<script src="../js/jarvis.js" defer></script>
+<script src="../js/forms.js" defer></script>
+<script src="../js/dots.js" defer></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/demos.js" defer></script>
+<script src="../js/answers.js" defer></script>
+<script src="../js/interview.js" defer></script>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

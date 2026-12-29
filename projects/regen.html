@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RE-Gen Core, a project by Aarav Garg</title>
+<meta name="description" content="How RE-Gen Core turns PDFs, notes and Word files into a research paper draft whose reference list contains only the files you uploaded.">
+<meta property="og:title" content="RE-Gen Core, a project by Aarav Garg">
+<meta property="og:description" content="How RE-Gen Core turns PDFs, notes and Word files into a research paper draft whose reference list contains only the files you uploaded.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://aarav2104.github.io/projects/regen.html">
+<link rel="canonical" href="https://aarav2104.github.io/projects/regen.html">
+<meta property="og:image" content="https://aarav2104.github.io/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1626">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<header class="bar">
+  <a class="home" href="../index.html" aria-label="Aarav Garg, home">AG</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">Work</a>
+    <a href="../index.html#experience" class="wide">Experience</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <button class="motion" type="button" aria-label="Pause motion"><svg class="halt" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg><svg class="go" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 1.500l12 7.500-12 7.500z"/></svg></button>
+  </nav>
+</header>
+
+<canvas id="dots" aria-hidden="true"></canvas>
+<main>
+<header class="p-hero w-regen" data-shape="papers" data-seat=".48 -.02 .6" data-seat-small="0 .5 .36">
+  <div class="p-in here">
+    <h1 data-letters style="view-transition-name: t-regen">RE-Gen Core</h1>
+    <p class="p-lead rise">Give it a pile of PDFs and notes. Get back a structured paper draft whose reference list contains only files you uploaded.</p>
+    <dl class="spec rise" style="--d: 1"><div><dt>Kind</dt><dd>Retrieval-augmented writing tool</dd></div><div><dt>Built with</dt><dd>Python, Streamlit, ChromaDB, Sentence Transformers, Groq</dd></div><div><dt>Output</dt><dd>An editable Word document</dd></div></dl>
+    <p class="btns rise" style="--d: 2"><a class="btn solid" href="https://re-gen-core-21-l8ebv8wtr3bpxw2lem5hah.streamlit.app/">Open the live demo</a> <a class="btn" href="https://github.com/Aarav2104/RE-Gen-Core-2.1">Read the code</a></p>
+  </div>
+</header>
+<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#from-a-messy-folder-to-a-word-file">From a messy folder to a Word file</a><a href="#try">Cut the text yourself</a><a href="#why-the-references-can-be-trusted">Why the references can be trusted</a><a href="#the-settings-that-shape-the-result">The settings that shape the result</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#the-interface">The interface</a><a href="#what-it-cannot-do-yet">What it cannot do yet</a></nav>
+<div class="read" aria-hidden="true"></div>
+<div class="cover story w-paper" id="story">
+<section class="chap" id="the-problem"><h2>The problem</h2><div class="body">
+<p>Ask a language model for a research paper in one prompt and two things go wrong. It runs out of room for your sources, and it fills the gaps with references that do not exist.</p>
+<p>Both failures come from the same place. One enormous prompt has to hold the reading, the outline, the argument and the bibliography at once. The model has no record of which sentence came from which file, so it cannot tell you, and you cannot check.</p>
+<p>RE-Gen Core breaks the job apart. Your files are read once and stored as small passages. Then every section of the paper asks its own question of that store, receives a handful of relevant passages, and is written from those. The code keeps count of which files were handed over. That count, and nothing the model says, becomes the reference list.</p>
+<p>The user stays in charge the whole way through. There is an outline to approve before any drafting begins, each section can be written again without touching the others, and the result is a Word file you are expected to edit.</p>
+</div></section>
+</div>
+<section class="pull w-regen" data-shape="quote" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>The model writes the prose. The code writes the bibliography.</p></section>
+<div class="cover story w-paper">
+<section class="flow" id="from-a-messy-folder-to-a-word-file"><div class="wrap"><h2>From a messy folder to a Word file</h2><p>Six stages, and the data as it looks at each one. The example is invented; the field names are the ones in the code.</p><ol><li><div><h3>Read every file, and remember the page</h3><p>PDFs are read page by page with <code>pypdf</code>, Word files paragraph by paragraph, and text and Markdown as they are. Each piece of text travels with its page number where the format has one.</p>
+<p>A file that contains no readable text, such as a scanned PDF, is marked as failed with a reason. It never disappears quietly.</p></div><pre>load_document("survey.pdf")
+
+[
+  ("Transit agencies publish…", 1),
+  ("We compare three methods…", 2),
+  ("Table 2 lists…", 3)
+]</pre></li>
+<li><div><h3>Cut it into passages</h3><p>A passage aims for 900 characters. The splitter looks for paragraph breaks first, then lines, then sentences, then words, and uses the first kind it finds. The last 150 characters of a passage are repeated at the start of the next one, so an idea that falls on a boundary survives in at least one piece.</p></div><pre>SourceChunk(
+  chunk_id    = "chunk_91c2",
+  source_file = "survey.pdf",
+  page        = <b>2</b>,
+  text        = "We compare three methods…"
+)</pre></li>
+<li><div><h3>Turn passages into vectors</h3><p>A small sentence-embedding model, <code>all-MiniLM-L6-v2</code>, runs on the server itself and turns each passage into a list of numbers that captures its meaning. They are stored in ChromaDB, in a collection that belongs to this project alone, so two papers never share a library.</p></div><pre>collection: project_7f3a
+
+chunk_91c2 → [0.031, -0.118, …]
+             384 numbers
+             + file, page, text</pre></li>
+<li><div><h3>Ask a different question for each section</h3><p>This is the step that matters most. The search for Methodology is not the search for Results. Each query is built from the topic, the objective and a hint written for that kind of section, and it brings back the six closest passages.</p></div><pre>section: Methodology
+
+query:
+  "bus delay prediction .
+   compare forecasting methods .
+   <b>methods, techniques, algorithms,
+   architecture, technical approach</b>"
+
+→ 6 passages</pre></li>
+<li><div><h3>Write with numbered evidence</h3><p>The model receives the passages with a marker in front of each, and is told to use those markers, to write only this section, and to invent no markers, numbers or experiments. The temperature is held at 0.2, which keeps the wording steady.</p></div><pre>[S1] (survey.pdf): We compare three…
+[S2] (field-notes.md): Delays cluster…
+
+→ "Delays cluster around shift
+   changes <b>[S2]</b>, which agrees with
+   the earlier comparison <b>[S1]</b>."</pre></li>
+<li><div><h3>Check the draft, then export</h3><p>Two checks run before export. One flags every section whose evidence was thin. The other looks for a missing title, missing authors, empty sections, duplicates, and citations without a References section. Neither uses a language model, so the answer is the same every time. Then <code>python-docx</code> lays out the title page, columns, fonts, figures, captions and references.</p></div><pre>Results        <b>warning</b>
+  Evidence for this section is
+  weak; consider uploading more
+  relevant material.
+
+Methodology    good
+Introduction   good</pre></li>
+</ol></div></section>
+<section class="demo w-regen" id="try"><div class="wrap"><div class="demo-head"><h2>Cut the text yourself</h2><p>This is the project’s own splitting rule, rewritten in JavaScript. Move the sliders and watch where passages begin, end and overlap. Then choose a section and see which passages it would pull.</p></div><div data-demo="chunker"></div></div></section>
+<section class="chap" id="why-the-references-can-be-trusted"><h2>Why the references can be trusted</h2><div class="body">
+<p>A citation is created in exactly one way: by handing a real passage to the model. The function that numbers sources takes a file name that came out of the database. There is no path from the model’s text back into the list.</p>
+<figure class="codebit"><pre>def register(self, source_file: str) -&gt; str:
+    if source_file not in self._source_to_marker:
+        marker_num = len(self._source_to_marker) + 1
+        self._source_to_marker[source_file] = marker_num
+    return f&quot;S{self._source_to_marker[source_file]}&quot;</pre><figcaption><a href="https://github.com/Aarav2104/RE-Gen-Core-2.1/blob/HEAD/src/researchgen/citations/manager.py">citations/manager.py</a> The numbers stay the same across the whole paper: if the survey is S1 in the introduction, it is S1 in the conclusion.</figcaption></figure>
+<p>What this guarantees is narrow, and worth stating exactly. Every entry in the reference list is a file you uploaded and the search retrieved. It does not prove that a sentence represents that file fairly. A model can still misread a passage, which is why weak sections are flagged and the output is an editable draft.</p>
+</div></section>
+</div>
+<section class="pull w-regen" data-shape="lens" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>If the evidence is thin, it says so.</p></section>
+<div class="cover story w-paper">
+<section class="chap" id="the-settings-that-shape-the-result"><h2>The settings that shape the result</h2><div class="body">
+<p>Five numbers decide how the system behaves. All of them can be changed through environment variables, without editing the code.</p>
+<dl class="dials"><div><dt>900</dt><dd><b>characters in a passage</b>Long enough to hold a complete thought, short enough that six of them fit comfortably in one prompt.</dd></div><div><dt>150</dt><dd><b>characters repeated between neighbours</b>A sentence cut in half by one passage is whole in the next.</dd></div><div><dt>6</dt><dd><b>passages for each section</b>Every section gets its own six, so a paper with eight sections draws on up to 48.</dd></div><div><dt>0.18</dt><dd><b>the weak-evidence line</b>When the average match falls below this, the section carries a warning into the review screen.</dd></div><div><dt>300</dt><dd><b>words per section by default</b>A slider sets the target before you generate.</dd></div></dl>
+</div></section>
+<section class="chap" id="decisions-and-what-they-replaced"><h2>Decisions, and what they replaced</h2><div class="body">
+<table class="ledger"><thead><tr><th scope="col">Choice</th><th scope="col">Instead of</th><th scope="col">Because</th></tr></thead><tbody><tr><th scope="row">One search per section</th><td data-l="Instead of: ">One search for the whole paper</td><td data-l="Because: ">A methods section needs techniques and a results section needs figures. A shared set of passages serves neither well.</td></tr><tr><th scope="row">ChromaDB</th><td data-l="Instead of: ">FAISS</td><td data-l="Because: ">It keeps the file name, page and text beside each vector, and it can delete a single document’s passages when you remove a file.</td></tr><tr><th scope="row">Embeddings on the server</th><td data-l="Instead of: ">An embedding API</td><td data-l="Because: ">Passages are embedded without sending the whole library to another company. Only the few that are retrieved go to the writing model.</td></tr><tr><th scope="row">An outline you approve</th><td data-l="Instead of: ">Straight to a full draft</td><td data-l="Because: ">Changing a two-sentence plan is cheap. Rewriting eight finished sections is not.</td></tr><tr><th scope="row">Plain code for checks</th><td data-l="Instead of: ">Asking the model to review itself</td><td data-l="Because: ">A missing title is a fact. It should be found every time, for free.</td></tr><tr><th scope="row">One small class for the model</th><td data-l="Instead of: ">Calls spread through the code</td><td data-l="Because: ">Groq is the default. Changing provider means editing one file.</td></tr></tbody></table>
+</div></section>
+<figure class="shot "><img src="../assets/regen-materials.webp" width="1300" height="637" loading="lazy" alt="The Materials step of RE-Gen Core, with a black status strip, ten tabs and an upload box on a lime panel"><figcaption>The first of ten steps. The black strip reports the real state of the project: documents, passages, figures and sections.</figcaption></figure>
+<section class="chap" id="the-interface"><h2>The interface</h2><div class="body">
+<p>Ten steps sound like a lot, so each screen does one thing and carries one colour: upload materials, add figures, describe the paper, choose the structure, set the formatting, analyse, approve the outline, generate, review, export.</p>
+<p>Streamlit is not built for custom layouts, and styling it took detective work. Guessed selectors fail silently. The app’s own header sat on top of mine, the tabs ignored their styles, and button labels turned unreadable because the text lives in a nested paragraph with its own colour. I found each cause by launching the app and inspecting the page it produced.</p>
+<p>One bug had nothing to do with looks. Streamlit’s file watcher kept trying to read through the PyTorch package and failing in a loop, which slowed every interaction. Turning that watcher off in the configuration fixed it.</p>
+</div></section>
+<section class="chap" id="what-it-cannot-do-yet"><h2>What it cannot do yet</h2><div class="body">
+<ul><li><strong>Page numbers stop at the database.</strong> Every passage knows its page, but the finished reference list names only the file. Showing the page beside each marker is the next improvement I want.</li><li><strong>The match score needs calibration.</strong> It is derived from the database’s default distance, so the 0.18 line is a sensible starting point and not a measured one.</li><li><strong>One very long paragraph is cut bluntly.</strong> If a page has paragraph breaks and a single paragraph runs past the limit, it is sliced by length, even in the middle of a word. Falling back to sentences would fix it.</li><li><strong>There are no automated tests.</strong> The splitter and the citation counter are pure functions and would be the first to get them.</li><li><strong>References name files, not publications.</strong> The list says <code>survey.pdf</code>, so turning that into author, title and year is still manual work.</li><li><strong>It exports Word only.</strong> A PDF needs one more conversion outside the app.</li></ul>
+<h3>What I would measure first</h3>
+<p>A set of thirty questions with known answers in known passages would show how often the right passage lands in the top six. With that number I could tune the passage size, the overlap and the warning line by evidence. The demo above exists partly because I want those choices to be visible.</p>
+</div></section>
+</div>
+</main>
+<a class="next w-conflux" href="conflux.html" data-shape="agent" data-seat=".46 0 .6" data-seat-small="0 .42 .33">
+  <span class="next-in"><span class="q">Next project</span>
+  <span class="name" data-letters style="view-transition-name: t-conflux">Agent Conflux</span>
+  <span class="about rise">An assistant that drafts the email and leaves the sending to you.</span></span>
+</a>
+<footer class="foot w-ink"><a href="../index.html#work">All projects</a><a href="mailto:aaravkg21@gmail.com">Email Aarav</a><a href="https://github.com/Aarav2104">GitHub</a><a href="https://www.linkedin.com/in/aarav-garg-aar0021/">LinkedIn</a><a href="../assets/Aarav_Garg_Resume.pdf">Resume (PDF)</a></footer>
+<script src="../js/solids.js" defer></script>
+<script src="../js/jarvis.js" defer></script>
+<script src="../js/forms.js" defer></script>
+<script src="../js/dots.js" defer></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/demos.js" defer></script>
+<script src="../js/answers.js" defer></script>
+<script src="../js/interview.js" defer></script>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

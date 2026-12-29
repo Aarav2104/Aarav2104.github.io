@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Real Guard, a project by Aarav Garg</title>
+<meta name="description" content="How Real Guard checks every piece of personal data against regional rules before a recommendation system can see it.">
+<meta property="og:title" content="Real Guard, a project by Aarav Garg">
+<meta property="og:description" content="How Real Guard checks every piece of personal data against regional rules before a recommendation system can see it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://aarav2104.github.io/projects/real-guard.html">
+<link rel="canonical" href="https://aarav2104.github.io/projects/real-guard.html">
+<meta property="og:image" content="https://aarav2104.github.io/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1626">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<header class="bar">
+  <a class="home" href="../index.html" aria-label="Aarav Garg, home">AG</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">Work</a>
+    <a href="../index.html#experience" class="wide">Experience</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <button class="motion" type="button" aria-label="Pause motion"><svg class="halt" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg><svg class="go" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 1.500l12 7.500-12 7.500z"/></svg></button>
+  </nav>
+</header>
+
+<canvas id="dots" aria-hidden="true"></canvas>
+<main>
+<header class="p-hero w-guard" data-shape="shield" data-seat=".48 -.02 .6" data-seat-small="0 .5 .36">
+  <div class="p-in here">
+    <h1 data-letters style="view-transition-name: t-real-guard">Real Guard</h1>
+    <p class="p-lead rise">A checkpoint between an app and its recommender. Every piece of personal data is allowed, blurred, hidden or stopped, by rule, before anything can learn from it.</p>
+    <dl class="spec rise" style="--d: 1"><div><dt>Kind</dt><dd>Privacy engineering prototype</dd></div><div><dt>Built with</dt><dd>Python, deterministic policy engine, OpenRouter for drafting</dd></div><div><dt>Data</dt><dd>Entirely synthetic</dd></div></dl>
+    <p class="btns rise" style="--d: 2"><a class="btn solid" href="https://github.com/Aarav2104/Real-Guard-2.1">Read the code</a></p>
+  </div>
+</header>
+<nav class="rail" aria-label="Chapters"><a href="#the-problem">The problem</a><a href="#one-event-crosses-the-border">One event crosses the border</a><a href="#try">Send someone through</a><a href="#why-the-guard-is-not-an-ai">Why the guard is not an AI</a><a href="#how-risk-is-scored">How risk is scored</a><a href="#what-a-pseudonym-does-and-does-not-do">What a pseudonym does and does not do</a><a href="#one-person-three-regions">One person, three regions</a><a href="#decisions-and-what-they-replaced">Decisions, and what they replaced</a><a href="#what-it-cannot-do-yet">What it cannot do yet</a></nav>
+<div class="read" aria-hidden="true"></div>
+<div class="cover story w-paper" id="story">
+<section class="chap" id="the-problem"><h2>The problem</h2><div class="body">
+<p>A recommendation system is hungry. Give it everything and it will use everything: the phone number, the exact location, the private message, the job you quietly searched for. Most of that adds little to the recommendations and a great deal to the risk.</p>
+<p>Rules about personal data also differ by place. What may be used in one region has to be reduced in another. In many products that logic ends up scattered through the code, where nobody can say for certain what the recommender saw.</p>
+<p>Real Guard puts one checkpoint in the only path between the two. I built an invented photo-sharing app to produce events and a simulated recommender to consume them. The guard sits between, decides on every field, and keeps a record of each decision.</p>
+</div></section>
+</div>
+<section class="pull w-guard" data-shape="stop" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>No rule means no.</p></section>
+<div class="cover story w-paper">
+<section class="flow" id="one-event-crosses-the-border"><div class="wrap"><h2>One event crosses the border</h2><p>A person who does not exist shares a post. Follow the fields through the checkpoint.</p><ol><li><div><h3>Collect the raw event</h3><p>The synthetic app produces the kind of data a social app would hold: identity, location, watch time, searches, messages. All of it is generated, and none describes a real person.</p></div><pre>name       "Asha Example"
+email      "asha@example.com"
+age        23
+city       "Chennai"
+watch      47 seconds
+dm         "see you at six"</pre></li>
+<li><div><h3>Give each field a category</h3><p>Every field belongs to a class, and every class has a weight. A phone number identifies someone directly. A like says something about taste. The weights drive the risk score later.</p></div><pre>direct identifier    <b>10</b>
+sensitive             9
+location, age         5
+advertising           3
+behaviour             2
+recommendation        1</pre></li>
+<li><div><h3>Decide which region applies</h3><p>An explicit choice wins. Without one, the time zone is used, then the language. If none of them gives an answer the region is unknown, and unknown has its own policy: the strictest one.</p></div><pre>override   –
+timezone   Asia/Kolkata → <b>IN</b>
+language   not needed</pre></li>
+<li><div><h3>Apply the rule for each field</h3><p>There are four possible outcomes. A field can pass, be transformed into something less precise, be redacted, or be blocked. If a rule is missing, or a transformation fails, the outcome is block.</p></div><pre>name    → tok_3fa91c07be   TRANSFORM
+email   → [REDACTED]       REDACT
+age     → 20–25            TRANSFORM
+city    → Tamil Nadu       TRANSFORM
+watch   → 45–50 s          TRANSFORM
+dm      →                  <b>BLOCK</b></pre></li>
+<li><div><h3>Hand over what is left</h3><p>The recommender receives only the filtered event. It ranks posts as usual, and its top five are compared with the top five it would have chosen with full data. That comparison shows what privacy cost in usefulness.</p></div><pre>risk before    100%
+risk after      lower, and shown
+
+top five kept   shown beside it
+time taken      shown in ms</pre></li>
+</ol></div></section>
+<section class="demo w-guard" id="try"><div class="wrap"><div class="demo-head"><h2>Send someone through</h2><p>Invent a person, choose a region and watch the checkpoint work. Everything stays in this page. The regional rules are the project’s own illustrative ones, and they are not legal advice.</p></div><div data-demo="guard"></div></div></section>
+<section class="chap" id="why-the-guard-is-not-an-ai"><h2>Why the guard is not an AI</h2><div class="body">
+<p>It would be easy to ask a language model whether a field looks sensitive. It would answer well most of the time, differently on some days, and with no way to prove what it did last Tuesday.</p>
+<p>A privacy control needs the opposite qualities. The same input must give the same output. Each decision must point at a rule. It has to run in moments, and it must fail closed. So the guard is ordinary code reading a table of rules.</p>
+<p>There is a language model in the project, and it has a smaller job. It reads registered policy documents and drafts candidate rules. The draft is then checked by code: every rule must cite its source, use a known method, avoid contradictions, and never allow direct identifiers or sensitive data through untouched. A draft that passes still does nothing until a person activates it.</p>
+</div></section>
+</div>
+<section class="pull w-guard" data-shape="pen" data-seat=".5 0 .56" data-seat-small="0 .3 .36"><p>The model may suggest a rule. A person must sign it.</p></section>
+<div class="cover story w-paper">
+<section class="chap" id="how-risk-is-scored"><h2>How risk is scored</h2><div class="body">
+<p>Each field starts with the weight of its class. What remains after the guard depends on how much it was changed.</p>
+<dl class="dials"><div><dt>1.0</dt><dd><b>allowed as it is</b>The field keeps its full weight.</dd></div><div><dt>0.4</dt><dd><b>replaced by a pseudonym</b>The same person can still be linked across events, so real risk remains.</dd></div><div><dt>0.3</dt><dd><b>made less precise</b>An age band, a region, a category or a device family.</dd></div><div><dt>0</dt><dd><b>redacted or blocked</b>Nothing crosses.</dd></div></dl>
+<p>The reduction is the share of the original weight that disappeared. It is a simple score that I designed to compare policies with each other. It does not measure the probability that somebody is identified, and I would not present it as one.</p>
+</div></section>
+<section class="chap" id="what-a-pseudonym-does-and-does-not-do"><h2>What a pseudonym does and does not do</h2><div class="body">
+<p>Names and account numbers become short tokens made with HMAC-SHA256, a keyed hash. The same name always gives the same token, so the recommender can still recognise a returning person. Without the key, nobody can rebuild the token by hashing a list of common names.</p>
+<p>It is still personal data. Anyone with the key, or with enough surrounding detail, can link it back. That is why it keeps a weight of 0.4 in the score, and why the policy for the European Union removes names completely.</p>
+</div></section>
+<section class="chap" id="one-person-three-regions"><h2>One person, three regions</h2><div class="body">
+<table class="ledger"><thead><tr><th scope="col">Region</th><th scope="col">Severity</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row">India and California</th><td data-l="Severity: ">Moderate</td><td data-l="What happens: ">Name becomes a token, age a five-year band, watch time is rounded to 5 seconds, and coordinates keep one decimal.</td></tr><tr><th scope="row">European Union</th><td data-l="Severity: ">Stricter</td><td data-l="What happens: ">Name is removed, age becomes a ten-year band, watch time is rounded to 10 seconds, and coordinates keep no decimals.</td></tr><tr><th scope="row">Region unknown</th><td data-l="Severity: ">Strictest</td><td data-l="What happens: ">Name, email, city, education, search, messages and location are all blocked. If we do not know the rules, we assume the strictest.</td></tr></tbody></table>
+<p>Across the regional policies some lines never move. Email and phone are redacted. Direct messages and résumés are blocked. A city is widened to its region, and searches, captions and comments are reduced to a broad category.</p>
+<p>Change the region and every stored event is processed again under the new rules. Nothing keeps an older, looser version of itself.</p>
+</div></section>
+<section class="chap" id="decisions-and-what-they-replaced"><h2>Decisions, and what they replaced</h2><div class="body">
+<table class="ledger"><thead><tr><th scope="col">Choice</th><th scope="col">Instead of</th><th scope="col">Because</th></tr></thead><tbody><tr><th scope="row">Block by default</th><td data-l="Instead of: ">Allow by default</td><td data-l="Because: ">A new field that nobody has thought about should be stopped until somebody does.</td></tr><tr><th scope="row">A checkpoint before the recommender</th><td data-l="Instead of: ">Cleaning data afterwards</td><td data-l="Because: ">A system cannot leak or learn from what it never received.</td></tr><tr><th scope="row">Four outcomes</th><td data-l="Instead of: ">Allow or deny</td><td data-l="Because: ">Age 20–25 is nearly as useful as 23, and far less revealing.</td></tr><tr><th scope="row">Versioned policies</th><td data-l="Instead of: ">Editing rules in place</td><td data-l="Because: ">You can say which version made a decision.</td></tr><tr><th scope="row">Synthetic people</th><td data-l="Instead of: ">A sample of real accounts</td><td data-l="Because: ">A privacy project should not begin by collecting personal data.</td></tr><tr><th scope="row">Showing the loss of usefulness</th><td data-l="Instead of: ">Reporting risk alone</td><td data-l="Because: ">Blocking everything is perfectly private and completely useless. Both numbers belong on the screen.</td></tr></tbody></table>
+<p>Twenty-eight automated tests hold these promises in place, including the ones about missing rules and failed transformations.</p>
+</div></section>
+<section class="chap" id="what-it-cannot-do-yet"><h2>What it cannot do yet</h2><div class="body">
+<ul><li><strong>The regional rules are illustrations.</strong> I wrote them by hand to show different levels of strictness. A lawyer has not reviewed them.</li><li><strong>The recommender is a simulation.</strong> The loss of usefulness is real for this toy and says little about a production model.</li><li><strong>There is no sign-in.</strong> Anyone who runs the app can change the policy.</li><li><strong>The analysis screen keeps the originals.</strong> It needs them to show before and after. A real deployment would need to drop that view.</li><li><strong>PDF policies are not read.</strong> Sources have to be supplied as text.</li></ul>
+<h3>What I would build next</h3>
+<p>I would move the guard into its own service with its own key store, so that the app cannot bypass it even by accident. Then I would test re-identification directly: give an attacker the filtered events and some outside knowledge, and measure how many people they can still find.</p>
+</div></section>
+</div>
+</main>
+<a class="next w-bio" href="bio-sentinelx.html" data-shape="cell" data-seat=".5 0 .54" data-seat-small="0 .42 .36">
+  <span class="next-in"><span class="q">Next project</span>
+  <span class="name" data-letters style="view-transition-name: t-bio-sentinelx">Bio-SentinelX</span>
+  <span class="about rise">Weather, water and illness, read together.</span></span>
+</a>
+<footer class="foot w-ink"><a href="../index.html#work">All projects</a><a href="mailto:aaravkg21@gmail.com">Email Aarav</a><a href="https://github.com/Aarav2104">GitHub</a><a href="https://www.linkedin.com/in/aarav-garg-aar0021/">LinkedIn</a><a href="../assets/Aarav_Garg_Resume.pdf">Resume (PDF)</a></footer>
+<script src="../js/solids.js" defer></script>
+<script src="../js/jarvis.js" defer></script>
+<script src="../js/forms.js" defer></script>
+<script src="../js/dots.js" defer></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/demos.js" defer></script>
+<script src="../js/answers.js" defer></script>
+<script src="../js/interview.js" defer></script>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>
