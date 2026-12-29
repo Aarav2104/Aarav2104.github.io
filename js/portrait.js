@@ -8,7 +8,7 @@ window.Portrait = (img, F, N) => {
     const i = u + (Math.random() - .5) * gap * .62, j = v + (Math.random() - .5) * gap * .62;
     // Dark dots are both smaller and dimmer, which deepens shadows twice; the power of .7 puts the middle tones back.
     if (read(i, j) < 20) continue; let sum = 0, n = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = read(i + a * gap * .3, j + b * gap * .3); if (q > 20) { sum += q; n++; } } // the average under this dot
-    const tone = clamp((sum / n - 28) / 227) ** .7, low = ease((j / H - .74) / .12), side = Math.min(ease((i / W - .05) / .16), ease((.95 - i / W) / .16)), fade = ease((1 - j / H) / .16) * (1 - low + low * side); // only the shoulders fade out
+    const tone = clamp((sum / n - 28) / 227) ** .7, low = ease((j / H - .74) / .12), side = Math.min(ease((i / W - .05) / .1), ease((.95 - i / W) / .1)), fade = ease((1 - j / H) / .09) * (1 - low + low * side); // only the shoulders fade out
     dots.push([(i / W - .5) * 2 * W / H, 1 - j / H * 2, (.05 + 1.12 * tone) * fade]);
   }
   for (let i = dots.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [dots[i], dots[j]] = [dots[j], dots[i]]; }
