@@ -1,4 +1,4 @@
-// The guide. A glowing orb with live eyes sits large in the opening screen; scroll, and it shrinks into the corner and waits there as a button. Click it and Jarvis 2.1 comes: the robot of the last section, solid now, at full size, with a chat to ask it something. While it explains, the chat is gone: it flies to the part of the page that holds the answer, points, gestures and speaks, with nothing written on the screen. Only when the voice is off, or the browser cannot speak, are the words shown. When the work is done it goes back to its place and turns into dots again.
+// The guide. A glowing orb with live eyes sits large in the opening screen, where a click makes it play a song (song.js), turn purple and dance; scroll, and it shrinks into the corner and waits there as a button. Click it and Jarvis 2.1 comes: the robot of the last section, solid now, at full size, with a chat to ask it something. While it explains, the chat is gone: it flies to the part of the page that holds the answer, points, gestures and speaks, with nothing written on the screen. Only when the voice is off, or the browser cannot speak, are the words shown. When the work is done it goes back to its place and turns into dots again.
 // What it says is in answers.js. Questions are matched here, in the browser, and are never sent anywhere.
 (() => {
   const A = window.Answers, root = document.documentElement; if (!A) return;
@@ -87,7 +87,7 @@
   /* ---------- the robot and its bubble ---------- */
   const box = document.createElement('div'); box.className = 'guide'; box.innerHTML = `
     <div class="g-bot" aria-hidden="true"><canvas width="1" height="1"></canvas></div>
-    <button class="g-orb" type="button" aria-expanded="false" aria-controls="g-talk" aria-label="Ask about Aarav"><span class="g-ball"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g><path/><path/><path/><path/><path class="g-sign"/><path class="g-sign"/></g></svg></span><span class="g-tag" aria-hidden="true">Ask me</span></button>
+    <button class="g-orb" type="button" aria-expanded="false" aria-controls="g-talk" aria-label="Ask about Aarav"><span class="g-ball"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g><path/><path/><path/><path/><path class="g-sign"/><path class="g-sign"/></g></svg></span><span class="g-notes" aria-hidden="true">${'<svg viewBox="0 0 24 24"><path d="M9 18.5V5l11-2.5v13"/><circle cx="6" cy="18.5" r="3"/><circle cx="17" cy="15.5" r="3"/></svg>'.repeat(4)}</span><span class="g-tag" aria-hidden="true">Ask me</span></button>
     <section class="g-talk" id="g-talk" aria-label="Jarvis 2.1, the guide" hidden>
       <div class="g-head"><strong>Jarvis 2.1</strong>
         <button class="g-icon g-sound" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.500h3l4.500-4v13l-4.500-4H3z"/><path class="g-wave" d="M13 7a4 4 0 010 6M15.200 4.800a7 7 0 010 10.400" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/><path class="g-mute" d="M13.200 7.700l4.600 4.600M17.800 7.700l-4.600 4.600" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg></button>
@@ -251,7 +251,7 @@
     ['l', 'r'].forEach((e, i) => { const x = F.x + (i ? 27 : -27) * (1 - Math.abs(F.x) / 260), near = 1 - Math.max(0, (Math.abs(x) - 30) / 150), q = F[e]; out[e] = [0, 2, 4].flatMap((k) => [x + q[k] * near, F.y + q[k + 1] * (shut + hum)]); out.t.push(F.t * near * (.55 + .45 * shut)); }); return out;
   }
   const feel = (look, secs) => { mood.look = look; mood.until = clock + secs; };
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const gone = Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y); mouse.shake = (mouse.shake || 0) * Math.exp(-(clock - mouse.at) * 2) + (mouse.at > 0 ? gone : 0); mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = lastAct = clock; if (big > .6 && mouse.shake > 4200 && clock > mood.until) { mouse.shake = 0; feel('dizzy', 2.6); } }, { passive: true });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const gone = Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y); mouse.shake = (mouse.shake || 0) * Math.exp(-(clock - mouse.at) * 2) + (mouse.at > 0 ? gone : 0); mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = lastAct = clock; if (big > .6 && mouse.shake > 4200 && clock > mood.until && !song) { mouse.shake = 0; feel('dizzy', 2.6); } }, { passive: true });
   // In the opening screen it reacts to what the pointer is on.
   let hover = ''; document.addEventListener('pointerover', (e) => { const on = (q) => e.target.closest?.(q); hover = e.pointerType === 'touch' ? '' : on('.hero .btn.solid') ? 'star' : on('.hero .btn') ? 'laugh' : on('.hero .kin') ? 'happy' : on('.hero-text .say') ? 'think' : on('.bar a') ? 'curious' : on('.motion') ? 'sleepy' : ''; }); addEventListener('scroll', () => { lastAct = clock; }, { passive: true });
   orb.addEventListener('pointerenter', () => { mouse.over = true; mouse.since = clock; }); orb.addEventListener('pointerleave', () => { mouse.over = false; });
@@ -260,20 +260,28 @@
   function seatOrb(f) {
     const box = nest && nest.getBoundingClientRect(), t = box && mode === 'rest' ? clamp(1 - scrollY / (innerHeight * .55)) : 0, want = still() ? +(t > .5) : t * t * (3 - 2 * t), was = big; big += (want - big) * f; if (Math.abs(want - big) < .0015) big = want;
     for (const k of ['x', 'y', 'size']) held[k] = held[k] === undefined ? corner[k] : held[k] + (corner[k] - held[k]) * f;
-    if (was > .5 !== big > .5 && mode === 'rest' && seen) feel(big > .5 ? 'laugh' : 'wink', 1.5);
+    if (was > .5 !== big > .5 && mode === 'rest') { names(); if (seen) feel(big > .5 ? 'laugh' : 'wink', 1.5); }
     const mix = (a, b) => b + (a - b) * big, size = box ? mix(box.width, held.size) : held.size, x = box ? mix(box.left, held.x) : held.x, y = box ? mix(box.top, held.y) : held.y, key = [x.toFixed(1), y.toFixed(1), size.toFixed(1)].join(); if (key === seatOrb.key) return; seatOrb.key = key;
     orb.style.setProperty('--orb', size.toFixed(1) + 'px'); orb.style.setProperty('--big', big.toFixed(3)); orb.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; mask.setAttribute('transform', `scale(${(1 + big * .22).toFixed(3)})`);
   }
   // Large, it goes through its moods one after another, never the same one twice.
   const MOODS = ['happy', 'curious', 'surprise', 'wink', 'think', 'laugh', 'sly', 'love', 'shy', 'star', 'focus', 'sad', 'happy', 'wide']; let turnOf = 0;
+  // The song: only the big orb plays it. Leaving the opening screen, calling Jarvis or going to another tab ends it.
+  const Song = nest && window.Song, DANCE = ['laugh', 'happy', 'laugh', 'wink', 'happy', 'star', 'laugh', 'love']; let song = 0;
+  const sing = (on) => { if (!Song) return; if (on) { if (!Song.play(() => { feel('star', 2.4); sing(false); })) return feel('sad', 2); mood.until = 0; } else Song.stop(); orb.classList.toggle('singing', !!on); names(); };
+  const names = () => { // the same ball is two buttons, so it also has two names
+    if (mode !== 'rest') return; const on = Song && Song.beat() !== null, large = Song && big > .5; orb.setAttribute('aria-label', !large ? 'Ask about Aarav' : on ? 'Stop the song' : 'Play a song'); if (large) { orb.title = on ? 'Stop the song' : 'Play a song'; orb.removeAttribute('aria-expanded'); } else { orb.removeAttribute('title'); orb.setAttribute('aria-expanded', 'false'); }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && song) sing(false); });
   function face(quiet, dt) {
-    let look = 'calm', to = null; const awake = clock < mood.until;
-    if (awake) look = mood.look; else if (mouse.over && mode === 'rest') look = big > .6 ? (clock - mouse.since > 1.1 ? 'love' : 'laugh') : 'happy'; else if (big > .6 && hover) look = hover; else if (mode === 'tour') look = speaking ? 'talk' : 'wide'; else if (mode === 'ask') look = document.activeElement === input && input.value ? 'wide' : speaking ? 'talk' : 'calm'; else if (clock - lastAct > 40) look = 'sleepy';
-    if (out && !homeNow) to = lookAt(spot.x + VIEW[0] * spot.k / 2, spot.y + VIEW[1] * spot.k * .3); else if (mode !== 'rest') { const r = talk.getBoundingClientRect(); to = lookAt(r.left + r.width / 2, r.bottom - 40); } else if (clock - mouse.at < 2.5) to = lookAt(mouse.x, mouse.y);
+    let look = 'calm', to = null; const beat = Song ? Song.beat() : null, awake = clock < mood.until && beat === null; if (beat !== null && (big < .5 || mode !== 'rest')) sing(false);
+    song += ((beat === null ? 0 : 1) - song) * (1 - Math.exp(-dt * 9)); if (song < .002) song = 0; if (song !== face.song) orb.style.setProperty('--song', (face.song = song).toFixed(3));
+    if (beat !== null) { look = DANCE[(beat / 4 | 0) % DANCE.length]; to = [Math.sin(beat * Math.PI) * 26, -4]; lastAct = clock; } else if (awake) look = mood.look; else if (mouse.over && mode === 'rest') look = big > .6 ? (clock - mouse.since > 1.1 ? 'love' : 'laugh') : 'happy'; else if (big > .6 && hover) look = hover; else if (mode === 'tour') look = speaking ? 'talk' : 'wide'; else if (mode === 'ask') look = document.activeElement === input && input.value ? 'wide' : speaking ? 'talk' : 'calm'; else if (clock - lastAct > 40) look = 'sleepy';
+    if (to) mood.next = clock + 1; else if (out && !homeNow) to = lookAt(spot.x + VIEW[0] * spot.k / 2, spot.y + VIEW[1] * spot.k * .3); else if (mode !== 'rest') { const r = talk.getBoundingClientRect(); to = lookAt(r.left + r.width / 2, r.bottom - 40); } else if (clock - mouse.at < 2.5) to = lookAt(mouse.x, mouse.y);
     if (!to) { // nobody is about: it looks around by itself and tries on a face now and then
       if (big > .6 && clock > mood.next) { mood.next = clock + 2.9 + Math.random() * .9; [mood.x, mood.y] = [[-24, -12], [22, -10], [0, 0], [-20, 12], [16, 14]][Math.random() * 5 | 0]; if (look === 'calm') feel(MOODS[turnOf++ % MOODS.length], 2.1); } else if (clock > mood.next) { mood.next = clock + 1.6 + Math.random() * 2.6; [mood.x, mood.y] = [[-38, -16], [-40, 6], [-14, -30], [34, -12], [0, 0], [-30, 22]][Math.random() * 6 | 0]; if (look === 'calm' && Math.random() < .5) feel(['happy', 'curious', 'wide', 'wink', 'curious'][Math.random() * 5 | 0], 1.5); } to = [mood.x, mood.y];
     }
-    const L = LOOKS[look]; if (look === 'dizzy') to = [Math.cos(clock * 9) * 20, Math.sin(clock * 9) * 16]; else if (L.gaze && big > .4 && !(mouse.over || hover)) to = L.gaze;
+    const L = LOOKS[look]; if (look === 'dizzy') to = [Math.cos(clock * 9) * 20, Math.sin(clock * 9) * 16]; else if (L.gaze && beat === null && big > .4 && !(mouse.over || hover)) to = L.gaze;
     if (quiet) { to = big > .5 ? [0, 0] : [-38, -16]; if (look !== 'happy' && look !== 'sorry') look = 'calm'; }
     to = to.map((v) => v * (1 - big * .48)); // the big face stays well inside the ball
     const f = quiet ? 1 : 1 - Math.exp(-dt * 11), hum = speaking && !quiet ? Math.sin(clock * 13) * .06 + Math.sin(clock * 8.3) * .05 : 0, E = shape(now3, look, to, quiet, dt, hum);
@@ -282,7 +290,7 @@
       const by = now3.y + B[0], b = eyes[i + 2]; b.setAttribute('d', `M${(cx - 13).toFixed(1)} ${(by - B[1]).toFixed(1)}Q${cx.toFixed(1)} ${(by - 4).toFixed(1)} ${(cx + 13).toFixed(1)} ${(by + B[1]).toFixed(1)}`); b.setAttribute('stroke-width', (6.5 * now3.show).toFixed(1)); b.style.opacity = (now3.show * big).toFixed(2);
       const g = eyes[i + 4]; g.style.opacity = now3.sign < .05 ? 0 : 1; if (now3.sign >= .05) { if (g.dataset.of !== now3.shape) { g.dataset.of = now3.shape; g.setAttribute('d', SIGN[now3.shape]); } g.setAttribute('transform', `translate(${cx.toFixed(1)} ${now3.y.toFixed(1)}) scale(${(now3.sign * (1 + (quiet ? 0 : Math.sin(clock * 7) * .08))).toFixed(3)})`); } });
     now3.show += ((L.brow && !quiet ? 1 : 0) - now3.show) * f; if (L.sign && now3.sign < .1) now3.shape = L.sign; now3.sign += ((L.sign && !quiet && now3.shape === L.sign ? 1 : 0) - now3.sign) * f; now3.tip += ((quiet ? 0 : L.tip || 0) - now3.tip) * f * .6; now3.hop += ((quiet ? 0 : L.hop || 0) - now3.hop) * f * .6;
-    const size = 1 + (quiet ? 0 : Math.sin(clock * 1.7) * .018 + hum * .5) + (mouse.over ? .07 - big * .04 : 0); now3.s += (size - now3.s) * f; const far = 1 + big * 3, up = Math.abs(Math.sin(clock * 6.5)) * now3.hop, flat = now3.hop * .05 * Math.max(0, 1 - up * 3) * big; ball.style.transform = quiet ? '' : `translate(${(now3.x * .03 * far).toFixed(2)}px, ${((Math.sin(clock * 1.3) * 2.5 + now3.y * .03) * far - up * big * 20).toFixed(2)}px) rotate(${(now3.tip * (.4 + .6 * big)).toFixed(2)}deg) scale(${(now3.s * (1 + flat)).toFixed(4)}, ${(now3.s * (1 - flat)).toFixed(4)})`; box.style.setProperty('--glow', (quiet ? .8 : .72 + Math.sin(clock * 1.7) * .1 + (speaking ? .22 + hum : 0) + (mouse.over ? .2 : 0)).toFixed(3));
+    const size = 1 + (quiet ? 0 : Math.sin(clock * 1.7) * .018 + hum * .5) + (mouse.over ? .07 - big * .04 : 0); now3.s += (size - now3.s) * f; const far = 1 + big * 3, step = beat === null ? 0 : beat * Math.PI, hop = now3.hop * (1 - song) + song * 1.15, up = Math.abs(Math.sin(beat === null ? clock * 6.5 : step)) * hop, flat = hop * .05 * Math.max(0, 1 - up * 3) * big, sway = Math.sin(step) * song * big; ball.style.transform = quiet ? '' : `translate(${(now3.x * .03 * far + sway * 16).toFixed(2)}px, ${((Math.sin(clock * 1.3) * 2.5 + now3.y * .03) * far - up * big * 20).toFixed(2)}px) rotate(${(now3.tip * (.4 + .6 * big) + sway * 9).toFixed(2)}deg) scale(${(now3.s * (1 + flat)).toFixed(4)}, ${(now3.s * (1 - flat)).toFixed(4)})`; box.style.setProperty('--glow', (quiet ? .8 : .72 + Math.sin(clock * 1.7) * .1 + (speaking ? .22 + hum : 0) + (mouse.over ? .2 : 0) + (beat === null ? 0 : (1 - beat % 1) * .3 * song)).toFixed(3));
   }
 
   /* ---------- moving the page ---------- */
@@ -334,7 +342,7 @@
   function finish(more) { then = more; feel('happy', 1.6); close(); }
   const askAgain = () => { orb.setAttribute('aria-label', 'Ask about Aarav'); orb.removeAttribute('title'); };
   function open() { askAgain(); come(); feel('wide', 1); mode = 'ask'; orb.setAttribute('aria-expanded', 'true'); box.classList.remove('touring', 'fresh'); greeted = clock + .5; const text = then ? A.again : A.greet; offer(then || (here ? ['deep:' + here, `${here}:why`, `${here}:stack`, `${here}:try`, 'about', 'hire'] : A.start)); fit(text); arrange(); speak(text); if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true }); }
-  function close() { askAgain(); tour++; hush(); stopRide(); mark(null); const inside = talk.contains(document.activeElement); mode = 'rest'; out = false; box.classList.remove('touring', 'going'); orb.setAttribute('aria-expanded', 'false'); arrange(); if (inside) orb.focus({ preventScroll: true }); }
+  function close() { askAgain(); tour++; hush(); stopRide(); mark(null); const inside = talk.contains(document.activeElement); mode = 'rest'; out = false; box.classList.remove('touring', 'going'); orb.setAttribute('aria-expanded', 'false'); arrange(); names(); if (inside) orb.focus({ preventScroll: true }); }
   const stop = () => finish(lastProject ? [`deep:${lastProject}`, ...follow(lastProject, []).slice(0, 3), 'top-projects', 'hire'] : null);
   // Orders: next, previous, repeat, sound and stop.
   function obey(order) {
@@ -343,7 +351,7 @@
     const at = ORDER.indexOf(here || lastProject), step = order === 'next' ? 1 : -1; run([fetchAnswer(ORDER[at < 0 ? (step > 0 ? 0 : 5) : (at + step + 6) % 6])]);
   }
 
-  orb.addEventListener('click', () => (mode === 'rest' ? open() : mode === 'tour' ? stop() : close())); if (bigBot) bigBot.addEventListener('click', () => (mode === 'rest' ? open() : close()));
+  orb.addEventListener('click', () => (mode === 'rest' ? (Song && big > .5 ? sing(Song.beat() === null) : open()) : mode === 'tour' ? stop() : close())); if (bigBot) bigBot.addEventListener('click', () => (mode === 'rest' ? open() : close()));
   $('.g-close', box).addEventListener('click', close); $('.g-stop', box).addEventListener('click', stop); $('.g-next', box).addEventListener('click', () => skip());
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode !== 'rest') close(); });
   form.addEventListener('submit', (e) => {
@@ -355,8 +363,8 @@
 
   /* ---------- begin ---------- */
   const later = (f, most) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: most }) : f());
-  const start = () => { if (nest) setTimeout(() => later(build, 1500), 1500); else build(); feel('surprise', 1.1); setTimeout(() => { if (mode === 'rest' && big > .5) feel('laugh', 1.6); }, 1150); arrange(false); seen = 1; box.classList.add('on'); requestAnimationFrame(frame); let left = null; try { left = JSON.parse(keep.get(sessionStorage, 'guide')); } catch {} keep.set(sessionStorage, 'guide', null); if (left && Date.now() - left.at < 60000) setTimeout(() => run(left.answers.map(unpack)), here ? 900 : 1600); };
+  const start = () => { if (nest) setTimeout(() => later(build, 1500), 1500); else build(); feel('surprise', 1.1); setTimeout(() => { if (mode === 'rest' && big > .5) feel('laugh', 1.6); }, 1150); arrange(false); names(); seen = 1; box.classList.add('on'); requestAnimationFrame(frame); let left = null; try { left = JSON.parse(keep.get(sessionStorage, 'guide')); } catch {} keep.set(sessionStorage, 'guide', null); if (left && Date.now() - left.at < 60000) setTimeout(() => run(left.answers.map(unpack)), here ? 900 : 1600); };
   window.Guide = { run, close, feel, find: (q) => find(q).answers.map((a) => a.id), ask: (q) => { input.value = q; form.requestSubmit(); } };
   setTimeout(() => later(start, nest ? 300 : 1500), nest ? 100 : keep.get(sessionStorage, 'guide') ? 200 : 1800);
-  addEventListener('pagehide', () => { if (synth) synth.cancel(); });
+  addEventListener('pagehide', () => { if (synth) synth.cancel(); if (song) sing(false); });
 })();
